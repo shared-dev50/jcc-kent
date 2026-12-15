@@ -4,13 +4,6 @@ import { apiVersion, dataset, isSanityConfigured, projectId } from "../env";
 
 let cachedClient: SanityClient | null = null;
 
-/**
- * Returns a configured read-only Sanity client, or null if Sanity environment
- * variables have not been configured yet.
- *
- * Server-only read tokens are only attached on the server and never exposed to
- * browser bundles.
- */
 export function getSanityClient(): SanityClient | null {
   if (!isSanityConfigured) {
     return null;
@@ -53,10 +46,16 @@ export async function sanityFetch<T>({
     return null;
   }
 
-  return client.fetch<T>(query, params, {
-    next: {
-      revalidate: tags.length > 0 ? false : revalidate,
-      tags,
-    },
-  });
+  try {
+    return await client.fetch<T>(query, params, {
+      next: {
+        revalidate,
+        tags,
+      },
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown error";
+    console.warn(`Sanity query failed; using verified fallback content (${message})`);
+    return null;
+  }
 }

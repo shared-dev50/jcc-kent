@@ -31,6 +31,7 @@ export interface ResolvedAboutPage {
   pastorHeading: string;
   pastorParagraphs: string[];
   pastorImage: ImageAsset;
+  pastorSecondaryImage: ImageAsset;
   seoTitle: string;
   seoDescription: string;
 }
@@ -93,6 +94,7 @@ interface RawAboutPage {
   pastorHeading?: string;
   pastorBio?: SanityPortableTextBlock[];
   pastorImage?: SanityImageField;
+  pastorSecondaryImage?: SanityImageField;
   seoTitle?: string;
   seoDescription?: string;
 }
@@ -105,8 +107,11 @@ interface RawMinistryFull {
   leaders?: string;
   summary?: string;
   description?: SanityPortableTextBlock[];
+  values?: Array<{ _key?: string; label?: string; text?: string }>;
+  footerNote?: string;
   meetingSchedule?: string;
   featuredImage?: SanityImageField;
+  secondaryImage?: SanityImageField;
 }
 
 interface RawEvent {
@@ -193,6 +198,10 @@ export const FALLBACK_ABOUT_PAGE: ResolvedAboutPage = {
   pastorImage: {
     url: "https://jcckent.org/wp-content/uploads/2025/03/Picture-2.jpg",
     alt: "Pastor Steve Ndegwa, Lead Pastor of Jubilee Covenant Ministries",
+  },
+  pastorSecondaryImage: {
+    url: "https://jcckent.org/wp-content/uploads/2025/03/Pastors.jpg",
+    alt: "Pastor Steve Ndegwa and Pst. Dr. Shiku Ndegwa",
   },
   seoTitle: "About Us",
   seoDescription:
@@ -392,6 +401,16 @@ export async function getAboutPageData(): Promise<ResolvedAboutPage> {
   const pastorParagraphs = blocksToParagraphs(raw.pastorBio);
   const introImage = resolveSanityImage(raw.introImage, 1200);
   const pastorImage = resolveSanityImage(raw.pastorImage, 1000);
+  const pastorSecondaryImage = resolveSanityImage(
+    raw.pastorSecondaryImage,
+    1000,
+  );
+  const visionPillars = (raw.visionPillars ?? [])
+    .map((item) => item.trim())
+    .filter(Boolean);
+  const beliefs = (raw.beliefs ?? [])
+    .map((item) => item.trim())
+    .filter(Boolean);
 
   return {
     introHeading: raw.introHeading || FALLBACK_ABOUT_PAGE.introHeading,
@@ -408,48 +427,70 @@ export async function getAboutPageData(): Promise<ResolvedAboutPage> {
     visionHeading: raw.visionHeading || FALLBACK_ABOUT_PAGE.visionHeading,
     visionIntro: raw.visionIntro || FALLBACK_ABOUT_PAGE.visionIntro,
     visionPillars:
-      raw.visionPillars && raw.visionPillars.length > 0
-        ? raw.visionPillars.filter(Boolean)
+      visionPillars.length > 0
+        ? visionPillars
         : FALLBACK_ABOUT_PAGE.visionPillars,
     statementOfFaithSummary:
       raw.statementOfFaithSummary ||
       FALLBACK_ABOUT_PAGE.statementOfFaithSummary,
     beliefsHeading: raw.beliefsHeading || FALLBACK_ABOUT_PAGE.beliefsHeading,
     beliefsIntro: raw.beliefsIntro || FALLBACK_ABOUT_PAGE.beliefsIntro,
-    beliefs:
-      raw.beliefs && raw.beliefs.length > 0
-        ? raw.beliefs.filter(Boolean)
-        : FALLBACK_ABOUT_PAGE.beliefs,
+    beliefs: beliefs.length > 0 ? beliefs : FALLBACK_ABOUT_PAGE.beliefs,
     pastorHeading: raw.pastorHeading || FALLBACK_ABOUT_PAGE.pastorHeading,
     pastorParagraphs:
       pastorParagraphs.length > 0
         ? pastorParagraphs
         : FALLBACK_ABOUT_PAGE.pastorParagraphs,
     pastorImage: pastorImage || FALLBACK_ABOUT_PAGE.pastorImage,
+    pastorSecondaryImage:
+      pastorSecondaryImage || FALLBACK_ABOUT_PAGE.pastorSecondaryImage,
     seoTitle: raw.seoTitle || FALLBACK_ABOUT_PAGE.seoTitle,
     seoDescription: raw.seoDescription || FALLBACK_ABOUT_PAGE.seoDescription,
   };
 }
 
 function mapSanityMinistry(raw: RawMinistryFull): ResolvedMinistry | null {
-  const image = resolveSanityImage(raw.featuredImage, 1200);
+  const fallback = raw.slug
+    ? FALLBACK_MINISTRIES.find((item) => item.slug === raw.slug)
+    : undefined;
+  const image = resolveSanityImage(raw.featuredImage, 1200) ?? fallback?.image;
   if (!raw.title || !raw.slug || !image) {
     return null;
   }
+
   const paragraphs = blocksToParagraphs(raw.description);
   const effectiveParagraphs =
-    paragraphs.length > 0 ? paragraphs : raw.summary ? [raw.summary] : [];
+    paragraphs.length > 0
+      ? paragraphs
+      : raw.summary
+        ? [raw.summary]
+        : (fallback?.paragraphs ?? []);
+
+  const mappedValues = (raw.values ?? [])
+    .filter((v): v is { label: string; text: string } =>
+      Boolean(v.label?.trim() && v.text?.trim()),
+    )
+    .map((v) => ({ label: v.label, text: v.text }));
+
+  const values =
+    mappedValues.length > 0 ? mappedValues : fallback?.values;
+
+  const secondaryImage =
+    resolveSanityImage(raw.secondaryImage, 1200) ?? fallback?.secondaryImage;
 
   return {
     id: raw._id || raw.slug,
     slug: raw.slug,
     title: raw.title,
-    subtitle: raw.subtitle || undefined,
-    leaders: raw.leaders || undefined,
-    summary: raw.summary || undefined,
+    subtitle: raw.subtitle || fallback?.subtitle || undefined,
+    leaders: raw.leaders || fallback?.leaders || undefined,
+    summary: raw.summary || fallback?.summary || undefined,
     paragraphs: effectiveParagraphs,
+    values,
+    footerNote: raw.footerNote || fallback?.footerNote || undefined,
     meetingSchedule: raw.meetingSchedule || undefined,
     image,
+    secondaryImage,
     hasDetailPage: effectiveParagraphs.length > 0,
   };
 }

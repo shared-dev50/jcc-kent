@@ -23,6 +23,13 @@ export const siteSettingsType = defineType({
       type: "string",
     }),
     defineField({
+      name: "footerBlurb",
+      title: "Footer Introduction",
+      type: "text",
+      rows: 3,
+      description: "Short welcoming text displayed in the site footer.",
+    }),
+    defineField({
       name: "logo",
       title: "Logo",
       type: "image",
@@ -32,7 +39,14 @@ export const siteSettingsType = defineType({
           name: "alt",
           title: "Alternative Text",
           type: "string",
-          validation: (rule) => rule.required(),
+          validation: (rule) =>
+            rule.custom((alt, context) => {
+              const parent = context.parent as { asset?: unknown } | undefined;
+              if (parent?.asset && !alt) {
+                return "Alternative text is required when a logo image is uploaded.";
+              }
+              return true;
+            }),
         }),
       ],
     }),

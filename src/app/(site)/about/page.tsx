@@ -191,8 +191,8 @@ export default async function AboutPage() {
               </div>
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-stone-200">
                 <Image
-                  src="https://jcckent.org/wp-content/uploads/2025/03/Pastors.jpg"
-                  alt="Pastor Steve Ndegwa and Pst. Dr. Shiku Ndegwa"
+                  src={data.pastorSecondaryImage.url}
+                  alt={data.pastorSecondaryImage.alt}
                   fill
                   loading="lazy"
                   sizes="(max-width: 1024px) 100vw, 40vw"

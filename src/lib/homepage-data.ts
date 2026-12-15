@@ -35,6 +35,7 @@ export interface FeaturePanelData {
   title: string;
   description: string;
   href?: string;
+  image?: ImageAsset;
 }
 
 export interface ResolvedSiteSettings {
@@ -86,6 +87,7 @@ interface RawSiteSettings {
   churchName?: string;
   shortName?: string;
   logo?: SanityImageField;
+  footerBlurb?: string;
   address?: string;
   addresses?: string[];
   email?: string;
@@ -96,6 +98,7 @@ interface RawSiteSettings {
 
 interface RawMinistry {
   _id?: string;
+  slug?: string;
   title?: string;
   summary?: string;
   featuredImage?: SanityImageField;
@@ -127,6 +130,7 @@ interface RawHomePage {
     title?: string;
     description?: string;
     href?: string;
+    image?: SanityImageField;
   }>;
   closingCta?: {
     heading?: string;
@@ -382,11 +386,14 @@ export async function getSiteSettings(): Promise<ResolvedSiteSettings> {
   }
 
   const resolvedLogo = resolveSanityImage(raw.logo, 480);
+  const filteredAddresses = (raw.addresses ?? [])
+    .map((addr) => addr.trim())
+    .filter(Boolean);
   const addresses =
-    raw.addresses && raw.addresses.length > 0
-      ? raw.addresses.filter(Boolean)
-      : raw.address
-        ? [raw.address]
+    filteredAddresses.length > 0
+      ? filteredAddresses
+      : raw.address?.trim()
+        ? [raw.address.trim()]
         : FALLBACK_SITE_SETTINGS.addresses;
 
   const socialLinks = (raw.socialLinks ?? [])
@@ -398,7 +405,7 @@ export async function getSiteSettings(): Promise<ResolvedSiteSettings> {
     churchName: raw.churchName || FALLBACK_SITE_SETTINGS.churchName,
     shortName: raw.shortName || FALLBACK_SITE_SETTINGS.shortName,
     logo: resolvedLogo || FALLBACK_SITE_SETTINGS.logo,
-    footerBlurb: FALLBACK_SITE_SETTINGS.footerBlurb,
+    footerBlurb: raw.footerBlurb || FALLBACK_SITE_SETTINGS.footerBlurb,
     addresses,
     email: raw.email || FALLBACK_SITE_SETTINGS.email,
     givingUrl: raw.givingUrl || undefined,
@@ -424,18 +431,25 @@ export async function getHomePageData(): Promise<ResolvedHomePage> {
 
   const sanitySlides: HeroSlideData[] = (rawHome?.heroSlides ?? [])
     .map((slide, idx) => {
-      const image = resolveSanityImage(slide.image, 1920);
-      if (!image || !slide.headline) {
+      const fallbackSlide =
+        FALLBACK_HOME_PAGE.heroSlides[idx] ?? FALLBACK_HOME_PAGE.heroSlides[0];
+      const image = resolveSanityImage(slide.image, 1920) ?? fallbackSlide?.image;
+      const headline = slide.headline?.trim() || fallbackSlide?.headline;
+      if (
+        !image ||
+        !headline ||
+        (!slide.headline && !slide.subheadline && !slide.image?.asset)
+      ) {
         return null;
       }
       return {
         id: slide._key || `sanity-slide-${idx}`,
-        eyebrow: slide.eyebrow,
-        headline: slide.headline,
-        subheadline: slide.subheadline || "",
+        eyebrow: slide.eyebrow ?? fallbackSlide?.eyebrow,
+        headline,
+        subheadline: slide.subheadline ?? fallbackSlide?.subheadline ?? "",
         image,
-        primaryCtaLabel: slide.primaryCtaLabel,
-        primaryCtaHref: slide.primaryCtaHref,
+        primaryCtaLabel: slide.primaryCtaLabel ?? fallbackSlide?.primaryCtaLabel,
+        primaryCtaHref: slide.primaryCtaHref ?? fallbackSlide?.primaryCtaHref,
       };
     })
     .filter((s): s is NonNullable<typeof s> => s !== null);
@@ -450,14 +464,20 @@ export async function getHomePageData(): Promise<ResolvedHomePage> {
 
   const sanityMinistries: MinistryCardData[] = ministrySource
     .map((m, idx) => {
-      const image = resolveSanityImage(m.featuredImage, 960);
+      const fallbackMinistry = FALLBACK_HOME_PAGE.ministries.find(
+        (item) =>
+          (m.slug && item.id === m.slug) ||
+          (m._id && item.id === m._id.replace(/^ministry-/, "")),
+      );
+      const image =
+        resolveSanityImage(m.featuredImage, 960) ?? fallbackMinistry?.image;
       if (!m.title || !image) {
         return null;
       }
       return {
-        id: m._id || `sanity-ministry-${idx}`,
+        id: m.slug || m._id || `sanity-ministry-${idx}`,
         title: m.title,
-        summary: m.summary || undefined,
+        summary: m.summary || fallbackMinistry?.summary || undefined,
         image,
       };
     })
@@ -466,15 +486,23 @@ export async function getHomePageData(): Promise<ResolvedHomePage> {
   const pastorImage = resolveSanityImage(rawHome?.pastorWelcome?.image, 1000);
 
   const sanityPanels: FeaturePanelData[] = (rawHome?.featurePanels ?? [])
-    .filter((p): p is { _key?: string; title: string; description: string; href?: string } =>
-      Boolean(p.title && p.description),
-    )
-    .map((p, idx) => ({
-      id: p._key || `feature-panel-${idx}`,
-      title: p.title,
-      description: p.description,
-      href: p.href || undefined,
-    }));
+    .map((p, idx) => {
+      const fallbackPanel = FALLBACK_HOME_PAGE.featurePanels[idx];
+      const title = p.title?.trim() || fallbackPanel?.title;
+      const description = p.description?.trim() || fallbackPanel?.description;
+      if (!title || !description || (!p.title && !p.description)) {
+        return null;
+      }
+      const image = resolveSanityImage(p.image, 960);
+      return {
+        id: p._key || fallbackPanel?.id || `feature-panel-${idx}`,
+        title,
+        description,
+        href: p.href || fallbackPanel?.href || undefined,
+        ...(image ? { image } : {}),
+      };
+    })
+    .filter((p): p is NonNullable<typeof p> => p !== null);
 
   return {
     heroSlides:

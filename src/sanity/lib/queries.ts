@@ -6,6 +6,7 @@ export const SITE_SETTINGS_QUERY = defineQuery(`
     shortName,
     tagline,
     logo,
+    footerBlurb,
     serviceTimes,
     address,
     addresses,
@@ -56,6 +57,7 @@ export const ABOUT_PAGE_QUERY = defineQuery(`
     pastorHeading,
     pastorBio,
     pastorImage,
+    pastorSecondaryImage,
     seoTitle,
     seoDescription
   }
@@ -70,8 +72,11 @@ export const MINISTRIES_QUERY = defineQuery(`
     leaders,
     summary,
     description,
+    values,
+    footerNote,
     meetingSchedule,
-    featuredImage
+    featuredImage,
+    secondaryImage
   }
 `);
 
@@ -84,8 +89,11 @@ export const MINISTRY_BY_SLUG_QUERY = defineQuery(`
     leaders,
     summary,
     description,
+    values,
+    footerNote,
     meetingSchedule,
-    featuredImage
+    featuredImage,
+    secondaryImage
   }
 `);
 

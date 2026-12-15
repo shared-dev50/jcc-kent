@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "sanity:seed": "node --env-file-if-exists=.env.local scripts/sanity-seed.mjs",
+    "sanity:seed:dry-run": "node --env-file-if-exists=.env.local scripts/sanity-seed.mjs --dry-run"
   },
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "^5.2.0",

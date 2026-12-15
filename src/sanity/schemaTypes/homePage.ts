@@ -179,6 +179,27 @@ export const homePageType = defineType({
               title: "Link URL (Optional)",
               type: "string",
             }),
+            defineField({
+              name: "image",
+              title: "Image (Optional)",
+              type: "image",
+              options: { hotspot: true },
+              fields: [
+                defineField({
+                  name: "alt",
+                  title: "Alternative Text",
+                  type: "string",
+                  validation: (rule) =>
+                    rule.custom((alt, context) => {
+                      const parent = context.parent as { asset?: unknown } | undefined;
+                      if (parent?.asset && !alt) {
+                        return "Alternative text is required when an image is uploaded.";
+                      }
+                      return true;
+                    }),
+                }),
+              ],
+            }),
           ],
           preview: {
             select: {

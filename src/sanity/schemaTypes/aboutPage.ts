@@ -104,6 +104,19 @@ export const aboutPageType = defineType({
       ],
     }),
     defineField({
+      name: "pastorSecondaryImage",
+      title: "Pastoral Leadership Photograph (Secondary)",
+      type: "image",
+      options: { hotspot: true },
+      fields: [
+        defineField({
+          name: "alt",
+          title: "Alternative Text",
+          type: "string",
+        }),
+      ],
+    }),
+    defineField({
       name: "seoTitle",
       title: "SEO Title",
       type: "string",
