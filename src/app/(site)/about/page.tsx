@@ -1,0 +1,239 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+
+import { Container } from "@/components/layout/Container";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { getAboutPageData } from "@/lib/site-content";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const data = await getAboutPageData();
+  return {
+    title: data.seoTitle,
+    description: data.seoDescription,
+  };
+}
+
+export default async function AboutPage() {
+  const data = await getAboutPageData();
+
+  return (
+    <>
+      <PageHeader
+        eyebrow="Who We Are"
+        title={data.introHeading}
+      >
+        <nav
+          aria-label="About page sections"
+          className="flex flex-wrap gap-x-6 gap-y-2 pt-3 text-xs font-medium uppercase tracking-[0.16em] text-stone-600"
+        >
+          <a href="#mission" className="transition-colors hover:text-stone-950">
+            Mission
+          </a>
+          <a href="#vision" className="transition-colors hover:text-stone-950">
+            Vision
+          </a>
+          <a
+            href="#statement-of-faith"
+            className="transition-colors hover:text-stone-950"
+          >
+            What We Believe
+          </a>
+          <a href="#pastor" className="transition-colors hover:text-stone-950">
+            Meet Our Pastor
+          </a>
+        </nav>
+      </PageHeader>
+
+      <section className="bg-white py-20 sm:py-28">
+        <Container>
+          <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="space-y-6 lg:col-span-7">
+              {data.introParagraphs.map((paragraph, index) => (
+                <p
+                  key={`intro-${index}`}
+                  className={
+                    index === 0
+                      ? "text-lg leading-[1.85] text-stone-800 sm:text-xl"
+                      : "text-base leading-[1.85] text-stone-700"
+                  }
+                >
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+
+            <div className="lg:col-span-5">
+              <div className="relative aspect-[4/5] w-full overflow-hidden bg-stone-100">
+                <Image
+                  src={data.introImage.url}
+                  alt={data.introImage.alt}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  className="object-cover object-center"
+                />
+              </div>
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      <section
+        id="mission"
+        className="border-y border-stone-200/80 bg-[#f6f3ee] py-20 sm:py-28"
+      >
+        <Container>
+          <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="space-y-6 lg:col-span-6">
+              <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#8c6a3f]">
+                Our Purpose
+              </p>
+              <h2 className="font-serif text-3xl font-normal leading-[1.12] tracking-tight text-stone-950 sm:text-4xl">
+                {data.missionHeading}
+              </h2>
+              <div className="h-px w-14 bg-stone-300" aria-hidden="true" />
+              <div className="space-y-5 text-base leading-[1.85] text-stone-700">
+                {data.missionParagraphs.map((paragraph, index) => (
+                  <p key={`mission-${index}`}>{paragraph}</p>
+                ))}
+              </div>
+            </div>
+
+            <div
+              id="vision"
+              className="space-y-6 border-t border-stone-300/70 pt-10 lg:col-span-6 lg:border-l lg:border-t-0 lg:pl-14 lg:pt-0"
+            >
+              <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#8c6a3f]">
+                Our Call to Action
+              </p>
+              <h2 className="font-serif text-3xl font-normal leading-[1.12] tracking-tight text-stone-950 sm:text-4xl">
+                {data.visionHeading}
+              </h2>
+              <div className="h-px w-14 bg-stone-300" aria-hidden="true" />
+              <p className="text-base leading-[1.85] text-stone-700">
+                {data.visionIntro}
+              </p>
+              <ol className="divide-y divide-stone-300/70 border-y border-stone-300/70">
+                {data.visionPillars.map((pillar, index) => (
+                  <li
+                    key={`pillar-${index}`}
+                    className="flex items-baseline gap-4 py-3.5 text-sm leading-relaxed text-stone-800 sm:text-base"
+                  >
+                    <span className="font-mono text-xs text-[#8c6a3f]">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span>{pillar}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      <section id="statement-of-faith" className="bg-white py-20 sm:py-28">
+        <Container>
+          <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="space-y-5 lg:col-span-4">
+              <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#8c6a3f]">
+                Statement of Faith
+              </p>
+              <h2 className="font-serif text-3xl font-normal leading-[1.12] tracking-tight text-stone-950 sm:text-4xl">
+                {data.beliefsHeading}
+              </h2>
+              <div className="h-px w-14 bg-stone-300" aria-hidden="true" />
+              <p className="text-base leading-[1.85] text-stone-800">
+                {data.statementOfFaithSummary}
+              </p>
+              <p className="text-sm leading-relaxed text-stone-600">
+                {data.beliefsIntro}
+              </p>
+            </div>
+
+            <div className="lg:col-span-8">
+              <ol className="divide-y divide-stone-200 border-t border-stone-200">
+                {data.beliefs.map((statement, index) => (
+                  <li
+                    key={`belief-${index}`}
+                    className="flex items-baseline gap-5 py-5"
+                  >
+                    <span className="shrink-0 font-mono text-xs text-[#8c6a3f]">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <p className="text-sm leading-[1.85] text-stone-700 sm:text-base">
+                      {statement}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      <section
+        id="pastor"
+        className="border-t border-stone-200/80 bg-[#faf8f5] py-20 sm:py-28"
+      >
+        <Container>
+          <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="space-y-6 lg:col-span-5">
+              <div className="relative aspect-[4/5] w-full overflow-hidden bg-stone-200">
+                <Image
+                  src={data.pastorImage.url}
+                  alt={data.pastorImage.alt}
+                  fill
+                  loading="lazy"
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  className="object-cover object-top"
+                />
+              </div>
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-stone-200">
+                <Image
+                  src="https://jcckent.org/wp-content/uploads/2025/03/Pastors.jpg"
+                  alt="Pastor Steve Ndegwa and Pst. Dr. Shiku Ndegwa"
+                  fill
+                  loading="lazy"
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  className="object-cover object-top"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-6 lg:col-span-7">
+              <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#8c6a3f]">
+                Leadership
+              </p>
+              <h2 className="font-serif text-3xl font-normal leading-[1.12] tracking-tight text-stone-950 sm:text-4xl">
+                {data.pastorHeading}
+              </h2>
+              <div className="h-px w-14 bg-stone-300" aria-hidden="true" />
+              <div className="space-y-5 text-base leading-[1.85] text-stone-700">
+                {data.pastorParagraphs.map((paragraph, index) => (
+                  <p key={`pastor-${index}`}>{paragraph}</p>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap gap-4 pt-6">
+                <Link
+                  href="/ministries"
+                  className="inline-flex items-center gap-3 bg-stone-950 px-6 py-3 text-xs font-medium uppercase tracking-[0.16em] text-white transition-colors hover:bg-stone-800"
+                >
+                  <span>Explore Ministries</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </Link>
+                <Link
+                  href="/get-involved"
+                  className="inline-flex items-center gap-3 border border-stone-300 px-6 py-3 text-xs font-medium uppercase tracking-[0.16em] text-stone-900 transition-colors hover:border-stone-900"
+                >
+                  <span>Get Involved</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </Container>
+      </section>
+    </>
+  );
+}
