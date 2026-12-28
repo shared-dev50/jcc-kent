@@ -31,6 +31,16 @@ export async function generateMetadata({
   if (!event) {
     return { title: "Event Not Found" };
   }
+  if (event.isDemoPreview) {
+    return {
+      title: `DEMONSTRATION EVENT: ${event.title}`,
+      description: `SAMPLE CONTENT - NOT A REAL CHURCH EVENT. ${event.summary ?? ""}`.trim(),
+      robots: {
+        index: false,
+        follow: false,
+      },
+    };
+  }
   return {
     title: event.title,
     description: event.summary || `${event.title} at Jubilee Covenant Ministries.`,
@@ -48,7 +58,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
   return (
     <>
       <PageHeader
-        eyebrow={event.isDemoPreview ? "Sample / Demonstration Only" : "Event Details"}
+        eyebrow={event.isDemoPreview ? "DEMONSTRATION EVENT" : "Event Details"}
         title={event.title}
         lead={formatEventDate(event.startDate)}
       >
@@ -61,7 +71,12 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
             <span>All Events</span>
           </Link>
           {event.isDemoPreview ? (
-            <StatusBadge label="SAMPLE / DEMONSTRATION ONLY" tone="pending" />
+            <>
+              <StatusBadge label="DEMONSTRATION EVENT" tone="pending" />
+              <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-amber-900">
+                SAMPLE CONTENT - NOT A REAL CHURCH EVENT
+              </span>
+            </>
           ) : null}
         </div>
       </PageHeader>
@@ -70,13 +85,14 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
         <Container>
           {event.isDemoPreview ? (
             <div className="mb-10 border border-amber-200 bg-amber-50/70 p-5 text-sm leading-relaxed text-amber-950">
-              <strong className="font-semibold">
-                SAMPLE / DEMONSTRATION ONLY:
-              </strong>{" "}
-              This preview entry uses fictional placeholder information to
-              demonstrate the event detail layout in local development. It is
-              excluded from production builds, and registration or ticketing is
-              disabled.
+              <p className="font-semibold uppercase tracking-[0.08em]">
+                DEMONSTRATION EVENT &middot; SAMPLE CONTENT - NOT A REAL CHURCH EVENT
+              </p>
+              <p className="mt-1">
+                This removable fixture uses fictional placeholder information so
+                you can preview the event detail layout. Registration and
+                ticketing are disabled.
+              </p>
             </div>
           ) : null}
 

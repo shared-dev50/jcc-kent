@@ -11,10 +11,7 @@ interface HeroVideoProps {
   slide?: HeroSlideData;
 }
 
-const DEFAULT_POSTER_URL = "/images/hero/hero-worship-main.jpg";
-const DEFAULT_POSTER_ALT =
-  "Congregation worshipping together at Jubilee Covenant Ministries";
-const SLOW_LOAD_FALLBACK_MS = 1500;
+const VIDEO_POSTER_URL = "/images/hero/hero-video-poster.webp";
 
 function subscribeReducedMotion(callback: () => void) {
   const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -32,10 +29,9 @@ function getReducedMotionServerSnapshot() {
 
 export function HeroVideo({ slide }: HeroVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [isVideoReady, setIsVideoReady] = useState(false);
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
   const [autoplayBlocked, setAutoplayBlocked] = useState(false);
-  const [showSlowFallback, setShowSlowFallback] = useState(false);
 
   const prefersReducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
@@ -45,7 +41,6 @@ export function HeroVideo({ slide }: HeroVideoProps) {
 
   const shouldUseVideo =
     !prefersReducedMotion && !videoFailed && !autoplayBlocked;
-  const shouldShowPoster = !shouldUseVideo || (showSlowFallback && !isVideoReady);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -56,32 +51,24 @@ export function HeroVideo({ slide }: HeroVideoProps) {
     let cancelled = false;
     video.muted = true;
 
-    const handleReady = () => {
-      if (!cancelled) {
-        setIsVideoReady(true);
+    const handlePlaying = () => {
+      if (!cancelled && video.readyState >= 2 && !video.paused) {
+        setIsVideoPlaying(true);
       }
     };
 
-    if (video.readyState >= 2) {
-      queueMicrotask(handleReady);
+    if (video.readyState >= 2 && !video.paused) {
+      queueMicrotask(handlePlaying);
     }
 
-    video.addEventListener("loadeddata", handleReady);
-    video.addEventListener("canplay", handleReady);
-
-    const slowFallbackTimer = window.setTimeout(() => {
-      if (!cancelled && video.readyState < 2) {
-        setShowSlowFallback(true);
-      }
-    }, SLOW_LOAD_FALLBACK_MS);
+    video.addEventListener("playing", handlePlaying);
+    video.addEventListener("timeupdate", handlePlaying);
 
     const playPromise = video.play();
     if (playPromise && typeof playPromise.then === "function") {
       playPromise.then(
         () => {
-          if (!cancelled && video.readyState >= 2) {
-            setIsVideoReady(true);
-          }
+          handlePlaying();
         },
         () => {
           if (!cancelled) {
@@ -93,9 +80,8 @@ export function HeroVideo({ slide }: HeroVideoProps) {
 
     return () => {
       cancelled = true;
-      window.clearTimeout(slowFallbackTimer);
-      video.removeEventListener("loadeddata", handleReady);
-      video.removeEventListener("canplay", handleReady);
+      video.removeEventListener("playing", handlePlaying);
+      video.removeEventListener("timeupdate", handlePlaying);
     };
   }, [shouldUseVideo]);
 
@@ -107,27 +93,22 @@ export function HeroVideo({ slide }: HeroVideoProps) {
     : `${subheadline}.`;
   const ctaLabel = slide?.primaryCtaLabel || "Plan Your Visit";
   const ctaHref = slide?.primaryCtaHref || "/contact";
-  const posterUrl = slide?.image.url || DEFAULT_POSTER_URL;
-  const posterAlt = slide?.image.alt || DEFAULT_POSTER_ALT;
 
   return (
     <section
       aria-label={headline}
       className="relative flex min-h-[100svh] w-full items-end overflow-hidden bg-stone-950"
     >
-      <div className="absolute inset-0 bg-gradient-to-br from-stone-900 via-stone-950 to-black">
-        {shouldShowPoster ? (
-          <Image
-            src={posterUrl}
-            alt={posterAlt}
-            fill
-            preload={prefersReducedMotion}
-            fetchPriority={prefersReducedMotion ? "high" : undefined}
-            loading={prefersReducedMotion ? undefined : "eager"}
-            sizes="100vw"
-            className="object-cover object-[42%_center] md:object-center"
-          />
-        ) : null}
+      <div className="absolute inset-0">
+        <Image
+          src={VIDEO_POSTER_URL}
+          alt=""
+          fill
+          preload
+          fetchPriority="high"
+          sizes="100vw"
+          className="object-cover object-[42%_center] md:object-center"
+        />
 
         {shouldUseVideo ? (
           <video
@@ -138,11 +119,11 @@ export function HeroVideo({ slide }: HeroVideoProps) {
             loop
             playsInline
             preload="auto"
-            onLoadedData={() => setIsVideoReady(true)}
-            onCanPlay={() => setIsVideoReady(true)}
+            poster={VIDEO_POSTER_URL}
+            onPlaying={() => setIsVideoPlaying(true)}
             onError={() => setVideoFailed(true)}
             className={`absolute inset-0 h-full w-full object-cover object-[42%_center] transition-opacity duration-500 ease-out motion-reduce:transition-none md:object-center ${
-              isVideoReady ? "opacity-100" : "opacity-0"
+              isVideoPlaying ? "opacity-100" : "opacity-0"
             }`}
           >
             <source src="/videos/video.mp4" type="video/mp4" />

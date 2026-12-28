@@ -6,13 +6,27 @@ import { Container } from "@/components/layout/Container";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { getSiteSettings } from "@/lib/homepage-data";
-import { getDevDemoEvent, getUpcomingEvents } from "@/lib/site-content";
+import { getDemoEventFixture, getUpcomingEvents } from "@/lib/site-content";
 
-export const metadata: Metadata = {
-  title: "Events",
-  description:
-    "Upcoming events at Jubilee Covenant Ministries in Kent, Washington.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const liveEvents = await getUpcomingEvents();
+  if (liveEvents.length === 0) {
+    return {
+      title: "Events (Demonstration Preview)",
+      description:
+        "DEMONSTRATION EVENT — SAMPLE CONTENT - NOT A REAL CHURCH EVENT. Preview of the Jubilee Covenant Ministries Events experience.",
+      robots: {
+        index: false,
+        follow: false,
+      },
+    };
+  }
+  return {
+    title: "Events",
+    description:
+      "Upcoming events at Jubilee Covenant Ministries in Kent, Washington.",
+  };
+}
 
 function formatEventDate(isoDate: string): string {
   const parsed = new Date(isoDate);
@@ -31,7 +45,7 @@ export default async function EventsPage() {
     getSiteSettings(),
   ]);
 
-  const demoEvent = liveEvents.length === 0 ? getDevDemoEvent() : null;
+  const demoEvent = liveEvents.length === 0 ? getDemoEventFixture() : null;
   const events = liveEvents.length > 0 ? liveEvents : demoEvent ? [demoEvent] : [];
 
   return (
@@ -42,12 +56,14 @@ export default async function EventsPage() {
         <Container>
           {demoEvent ? (
             <div className="mb-10 border border-amber-200 bg-amber-50/70 p-5 text-sm leading-relaxed text-amber-950">
-              <strong className="font-semibold">
-                SAMPLE / DEMONSTRATION ONLY:
-              </strong>{" "}
-              The preview card below is a fictional development-only fixture to
-              demonstrate event listing and detail layouts. It is automatically
-              hidden in production builds.
+              <p className="font-semibold uppercase tracking-[0.08em]">
+                DEMONSTRATION EVENT &middot; SAMPLE CONTENT - NOT A REAL CHURCH EVENT
+              </p>
+              <p className="mt-1">
+                This fictional preview fixture demonstrates the Events listing
+                and detail experience while no real events are published in
+                Sanity CMS. Registration and ticketing are disabled.
+              </p>
             </div>
           ) : null}
 
@@ -90,10 +106,15 @@ export default async function EventsPage() {
                         {formatEventDate(event.startDate)}
                       </p>
                       {event.isDemoPreview ? (
-                        <StatusBadge
-                          label="SAMPLE / DEMONSTRATION ONLY"
-                          tone="pending"
-                        />
+                        <>
+                          <StatusBadge
+                            label="DEMONSTRATION EVENT"
+                            tone="pending"
+                          />
+                          <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-amber-900">
+                            SAMPLE CONTENT - NOT A REAL CHURCH EVENT
+                          </span>
+                        </>
                       ) : null}
                     </div>
                     <h2 className="font-serif text-3xl font-normal tracking-tight text-stone-950">

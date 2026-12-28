@@ -549,30 +549,29 @@ export async function getMinistryBySlug(
   return fallback ?? null;
 }
 
-const DEV_DEMO_EVENT: ResolvedEvent = {
-  id: "dev-sample-event",
+// Removable application fixture shown only when no live Sanity events are published.
+// Do not seed into Sanity; genuine published Sanity events always take precedence.
+const DEMO_EVENT_FIXTURE: ResolvedEvent = {
+  id: "demo-sample-event",
   slug: "sample-event-demonstration",
-  title: "Sample Community Gathering (Demonstration Only)",
+  title: "Sample Community Gathering (Demonstration Event)",
   startDate: "Sample Date — Placeholder Only (Not Scheduled)",
   location: "Sample Venue — Placeholder Location Only",
   summary:
-    "Fictional sample listing shown only in local development so church leadership can preview how verified upcoming events will appear once published in Sanity CMS.",
+    "Sample content — not a real church event. This fictional demonstration listing shows how verified upcoming events will appear once published in Sanity CMS.",
   details: [
-    "This placeholder entry is not an actual church announcement, date, or venue. Registration and ticketing are intentionally disabled in this demonstration preview.",
-    "In production builds, this demonstration event is excluded automatically and replaced with verified events published through Sanity Studio.",
+    "SAMPLE CONTENT - NOT A REAL CHURCH EVENT. This removable demonstration fixture uses fictional placeholder details so church leadership can preview the event listing and detail experience.",
+    "No real event date, venue, registration, or ticketing is active here. Genuine events published in Sanity Studio display normally without interference from this demonstration fixture.",
   ],
   image: {
     url: "/images/gallery/church-event-2.jpg",
-    alt: "Sample event demonstration preview image",
+    alt: "Sample demonstration event preview image",
   },
   isDemoPreview: true,
 };
 
-export function getDevDemoEvent(): ResolvedEvent | null {
-  if (process.env.NODE_ENV !== "development") {
-    return null;
-  }
-  return DEV_DEMO_EVENT;
+export function getDemoEventFixture(): ResolvedEvent {
+  return DEMO_EVENT_FIXTURE;
 }
 
 export async function getUpcomingEvents(): Promise<ResolvedEvent[]> {
@@ -610,9 +609,8 @@ export async function getEventBySlug(
   if (matched) {
     return matched;
   }
-  const demo = getDevDemoEvent();
-  if (demo && demo.slug === slug) {
-    return demo;
+  if (slug === DEMO_EVENT_FIXTURE.slug) {
+    return DEMO_EVENT_FIXTURE;
   }
   return null;
 }
