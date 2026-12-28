@@ -74,7 +74,7 @@ export default async function PrayerPage() {
                   src={VERIFIED_PRAYER_CONTENT.primaryImage.url}
                   alt={VERIFIED_PRAYER_CONTENT.primaryImage.alt}
                   fill
-                  priority
+                  loading="eager"
                   sizes="(max-width: 1024px) 100vw, 48vw"
                   className="object-cover object-center"
                 />

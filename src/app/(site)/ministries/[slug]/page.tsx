@@ -137,7 +137,7 @@ export default async function MinistryDetailPage({
                   src={ministry.image.url}
                   alt={ministry.image.alt}
                   fill
-                  priority
+                  loading="eager"
                   sizes="(max-width: 1024px) 100vw, 42vw"
                   className="object-cover object-center"
                 />

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
-import { HeroSlideshow } from "@/components/home/HeroSlideshow";
+import { HeroVideo } from "@/components/home/HeroVideo";
 import { Container } from "@/components/layout/Container";
 import { getHomePageData, getSiteSettings } from "@/lib/homepage-data";
 
@@ -25,7 +25,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <HeroSlideshow slides={home.heroSlides} />
+      <HeroVideo slide={home.heroSlides[0]} />
 
       <section id="welcome" className="bg-white py-20 sm:py-28 lg:py-32">
         <Container>
@@ -109,7 +109,7 @@ export default async function HomePage() {
                         alt={ministry.image.alt}
                         fill
                         loading="lazy"
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 20vw"
+                        sizes="(max-width: 639px) 100vw, (max-width: 767px) 50vw, (max-width: 1023px) 33vw, 20vw"
                         className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                       />
                     </div>

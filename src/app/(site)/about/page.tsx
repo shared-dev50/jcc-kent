@@ -69,7 +69,7 @@ export default async function AboutPage() {
                   src={data.introImage.url}
                   alt={data.introImage.alt}
                   fill
-                  priority
+                  loading="eager"
                   sizes="(max-width: 1024px) 100vw, 40vw"
                   className="object-cover object-center"
                 />

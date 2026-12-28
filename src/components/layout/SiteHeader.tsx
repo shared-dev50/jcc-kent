@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import type { ResolvedSiteSettings } from "@/lib/homepage-data";
@@ -19,7 +20,12 @@ interface NavItem {
 }
 
 export function SiteHeader({ settings }: SiteHeaderProps) {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+
   const [menuOpen, setMenuOpen] = useState(false);
+  const [hasScrolled, setHasScrolled] = useState(false);
+  const [isPastHero, setIsPastHero] = useState(false);
 
   const navItems: NavItem[] = [
     { label: "Home", href: "/" },
@@ -38,6 +44,27 @@ export function SiteHeader({ settings }: SiteHeaderProps) {
   ];
 
   useEffect(() => {
+    if (!isHome) {
+      return;
+    }
+
+    const updateScrollState = () => {
+      const y = window.scrollY;
+      const heroThreshold = Math.max(window.innerHeight - 96, 80);
+      setHasScrolled(y > 24);
+      setIsPastHero(y >= heroThreshold);
+    };
+
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    window.addEventListener("resize", updateScrollState, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateScrollState);
+      window.removeEventListener("resize", updateScrollState);
+    };
+  }, [isHome]);
+
+  useEffect(() => {
     if (!menuOpen) {
       return;
     }
@@ -50,12 +77,32 @@ export function SiteHeader({ settings }: SiteHeaderProps) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [menuOpen]);
 
+  const isOverlayMode = isHome && !isPastHero && !menuOpen;
+
+  const headerSurfaceClass = !isOverlayMode
+    ? "border-stone-200/80 bg-white/95 backdrop-blur-md"
+    : hasScrolled
+      ? "border-white/15 bg-stone-950/55 backdrop-blur-md"
+      : "border-transparent bg-transparent";
+
+  const navLinkClass = isOverlayMode
+    ? "text-xs font-medium uppercase tracking-[0.14em] text-white/90 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+    : "text-xs font-medium uppercase tracking-[0.14em] text-stone-700 transition-colors hover:text-stone-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stone-900";
+
+  const focusOutlineClass = isOverlayMode
+    ? "focus-visible:outline-white"
+    : "focus-visible:outline-stone-900";
+
   return (
-    <header className="sticky top-0 z-50 border-b border-stone-200/80 bg-white/95 backdrop-blur-md">
+    <header
+      className={`${
+        isHome ? "fixed inset-x-0 top-0" : "sticky top-0"
+      } z-50 border-b transition-colors duration-300 ${headerSurfaceClass}`}
+    >
       <Container className="flex h-20 items-center justify-between gap-6">
         <Link
           href="/"
-          className="flex shrink-0 items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stone-900"
+          className={`flex shrink-0 items-center focus-visible:outline-2 focus-visible:outline-offset-4 ${focusOutlineClass}`}
           onClick={() => setMenuOpen(false)}
         >
           <Image
@@ -63,8 +110,10 @@ export function SiteHeader({ settings }: SiteHeaderProps) {
             alt={settings.logo.alt}
             width={154}
             height={55}
-            priority
-            className="h-11 w-auto object-contain sm:h-12"
+            loading="eager"
+            className={`h-11 w-auto object-contain transition-[filter] duration-300 sm:h-12 ${
+              isOverlayMode ? "brightness-0 invert" : ""
+            }`}
           />
         </Link>
 
@@ -79,7 +128,7 @@ export function SiteHeader({ settings }: SiteHeaderProps) {
                 href={item.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs font-medium uppercase tracking-[0.14em] text-stone-700 transition-colors hover:text-stone-950"
+                className={navLinkClass}
               >
                 {item.label}
               </a>
@@ -87,7 +136,7 @@ export function SiteHeader({ settings }: SiteHeaderProps) {
               <Link
                 key={item.label}
                 href={item.href}
-                className="text-xs font-medium uppercase tracking-[0.14em] text-stone-700 transition-colors hover:text-stone-950"
+                className={navLinkClass}
               >
                 {item.label}
               </Link>
@@ -97,7 +146,11 @@ export function SiteHeader({ settings }: SiteHeaderProps) {
 
         <button
           type="button"
-          className="inline-flex h-10 w-10 items-center justify-center border border-stone-300 text-stone-800 transition-colors hover:border-stone-900 hover:text-stone-950 lg:hidden"
+          className={`inline-flex h-10 w-10 items-center justify-center border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 lg:hidden ${
+            isOverlayMode
+              ? "border-white/40 text-white hover:border-white hover:bg-white/10 focus-visible:outline-white"
+              : "border-stone-300 text-stone-800 hover:border-stone-900 hover:text-stone-950 focus-visible:outline-stone-900"
+          }`}
           aria-expanded={menuOpen}
           aria-controls="mobile-navigation"
           aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}

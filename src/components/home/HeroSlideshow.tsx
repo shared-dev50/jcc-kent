@@ -12,6 +12,7 @@ interface HeroSlideshowProps {
 }
 
 const SLIDE_INTERVAL_MS = 6500;
+const NEXT_SLIDE_PREFETCH_DELAY_MS = 2500;
 
 function subscribeReducedMotion(callback: () => void) {
   const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -30,6 +31,7 @@ function getReducedMotionServerSnapshot() {
 export function HeroSlideshow({ slides }: HeroSlideshowProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [userPaused, setUserPaused] = useState(false);
+  const [mountedIndices, setMountedIndices] = useState<number[]>([0]);
 
   const prefersReducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
@@ -42,24 +44,41 @@ export function HeroSlideshow({ slides }: HeroSlideshowProps) {
   const activeSlide = slides[currentIndex];
   const isAutoPlaying = total > 1 && !userPaused && !prefersReducedMotion;
 
+  const selectSlide = useCallback((nextIndex: number) => {
+    setMountedIndices((prev) =>
+      prev.includes(nextIndex) ? prev : [...prev, nextIndex],
+    );
+    setActiveIndex(nextIndex);
+  }, []);
+
   const goToNext = useCallback(() => {
-    setActiveIndex((prev) => (prev + 1) % total);
-  }, [total]);
+    selectSlide((currentIndex + 1) % total);
+  }, [currentIndex, selectSlide, total]);
 
   const goToPrev = useCallback(() => {
-    setActiveIndex((prev) => (prev - 1 + total) % total);
-  }, [total]);
+    selectSlide((currentIndex - 1 + total) % total);
+  }, [currentIndex, selectSlide, total]);
 
   useEffect(() => {
     if (!isAutoPlaying) {
       return;
     }
-    const timer = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % total);
+    const nextIndex = (currentIndex + 1) % total;
+    const prefetchTimer = window.setTimeout(() => {
+      setMountedIndices((prev) =>
+        prev.includes(nextIndex) ? prev : [...prev, nextIndex],
+      );
+    }, NEXT_SLIDE_PREFETCH_DELAY_MS);
+
+    const advanceTimer = window.setTimeout(() => {
+      selectSlide(nextIndex);
     }, SLIDE_INTERVAL_MS);
 
-    return () => window.clearInterval(timer);
-  }, [isAutoPlaying, total]);
+    return () => {
+      window.clearTimeout(prefetchTimer);
+      window.clearTimeout(advanceTimer);
+    };
+  }, [currentIndex, isAutoPlaying, selectSlide, total]);
 
   if (!activeSlide) {
     return null;
@@ -74,6 +93,7 @@ export function HeroSlideshow({ slides }: HeroSlideshowProps) {
       <div className="absolute inset-0">
         {slides.map((slide, index) => {
           const isActive = index === currentIndex;
+          const isMounted = isActive || mountedIndices.includes(index);
           return (
             <div
               key={slide.id}
@@ -82,15 +102,18 @@ export function HeroSlideshow({ slides }: HeroSlideshowProps) {
                 isActive ? "opacity-100" : "opacity-0"
               }`}
             >
-              <Image
-                src={slide.image.url}
-                alt={slide.image.alt}
-                fill
-                priority={index === 0}
-                loading={index === 0 ? "eager" : "lazy"}
-                sizes="100vw"
-                className="object-cover object-center"
-              />
+              {isMounted ? (
+                <Image
+                  src={slide.image.url}
+                  alt={slide.image.alt}
+                  fill
+                  preload={index === 0}
+                  fetchPriority={index === 0 ? "high" : undefined}
+                  loading={index === 0 ? undefined : "eager"}
+                  sizes="100vw"
+                  className="object-cover object-center"
+                />
+              ) : null}
             </div>
           );
         })}

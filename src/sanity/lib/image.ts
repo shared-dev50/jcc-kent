@@ -10,5 +10,5 @@ export function urlForImage(source: SanityImageSource) {
   if (!builder) {
     return null;
   }
-  return builder.image(source).auto("format").fit("max");
+  return builder.image(source);
 }

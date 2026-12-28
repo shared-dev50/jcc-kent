@@ -144,12 +144,13 @@ interface RawHomePage {
 
 export function resolveSanityImage(
   image: SanityImageField | undefined,
-  width: number,
 ): ImageAsset | null {
   if (!image?.asset) {
     return null;
   }
-  const built = urlForImage(image as SanityImageSource)?.width(width).quality(85).url();
+  // Return the un-transformed Sanity asset URL (preserving any Sanity Studio crop)
+  // so Next.js Image handles responsive resizing and AVIF/WebP encoding in one pass.
+  const built = urlForImage(image as SanityImageSource)?.url();
   if (!built) {
     return null;
   }
@@ -179,7 +180,7 @@ export const FALLBACK_SITE_SETTINGS: ResolvedSiteSettings = {
   churchName: "Jubilee Covenant Ministries",
   shortName: "JCC Kent",
   logo: {
-    url: "https://jcckent.org/wp-content/uploads/2025/03/Logos.png",
+    url: "/images/brand/jcc-logo.png",
     alt: "Jubilee Covenant Ministries",
   },
   footerBlurb:
@@ -194,31 +195,31 @@ export const FALLBACK_SITE_SETTINGS: ResolvedSiteSettings = {
 
 const HERO_SLIDE_SOURCES: Array<{ url: string; alt: string }> = [
   {
-    url: "https://jcckent.org/wp-content/uploads/2025/05/Main-BG.jpg",
+    url: "/images/hero/hero-worship-main.jpg",
     alt: "Congregation worshipping together at Jubilee Covenant Ministries",
   },
   {
-    url: "https://jcckent.org/wp-content/uploads/2025/05/JCC-1.jpg",
+    url: "/images/hero/hero-sunday-worship-1.jpg",
     alt: "Sunday worship gathering at Jubilee Covenant Ministries",
   },
   {
-    url: "https://jcckent.org/wp-content/uploads/2025/05/JCC-2.jpg",
+    url: "/images/hero/hero-praise-worship-2.jpg",
     alt: "Praise and worship at Jubilee Covenant Ministries",
   },
   {
-    url: "https://jcckent.org/wp-content/uploads/2025/05/JCC-3.jpg",
+    url: "/images/hero/hero-church-family-3.jpg",
     alt: "Church family gathered in worship at Jubilee Covenant Ministries",
   },
   {
-    url: "https://jcckent.org/wp-content/uploads/2025/05/JCC-4.jpg",
+    url: "/images/hero/hero-fellowship-4.jpg",
     alt: "Worship and fellowship at Jubilee Covenant Ministries",
   },
   {
-    url: "https://jcckent.org/wp-content/uploads/2025/05/JCC-5.jpg",
+    url: "/images/hero/hero-community-worship-5.jpg",
     alt: "Community worship at Jubilee Covenant Ministries",
   },
   {
-    url: "https://jcckent.org/wp-content/uploads/2025/05/JCC-6.jpg",
+    url: "/images/hero/hero-congregation-6.jpg",
     alt: "Jubilee Covenant Ministries congregation in Kent, Washington",
   },
 ];
@@ -237,7 +238,7 @@ export const FALLBACK_HOME_PAGE: ResolvedHomePage = {
     heading: "Welcome to Jubilee Covenant Ministries!",
     body: "Welcome to Jubilee Covenant Ministries, where our heartbeat is simple: We love God, and we love people! Here, we celebrate a vibrant tapestry of diversity, uniting individuals from all races, ethnicities, and ages in our mission to create a true ‘Home For All.’",
     image: {
-      url: "https://jcckent.org/wp-content/uploads/2025/03/Picture-34.jpg",
+      url: "/images/community/welcome-fellowship.jpg",
       alt: "Community fellowship at Jubilee Covenant Ministries",
     },
   },
@@ -248,7 +249,7 @@ export const FALLBACK_HOME_PAGE: ResolvedHomePage = {
       summary:
         "Step into a world of empowerment and inspiration with the Women of Virtue ministry, where wisdom and strength flourish, inspired by the remarkable biblical figure Deborah. Our mission is to uplift women, encouraging them to embrace their God-given potential by proclaiming His Word and living as doers of His will. Join us for regular gatherings filled with fellowship, enriching Bible studies, and transformative workshops that promote spiritual growth, mentorship, and community service.",
       image: {
-        url: "https://jcckent.org/wp-content/uploads/2024/09/Women.jpg",
+        url: "/images/ministries/womens-ministry.jpg",
         alt: "Women’s Ministry at Jubilee Covenant Ministries",
       },
     },
@@ -258,7 +259,7 @@ export const FALLBACK_HOME_PAGE: ResolvedHomePage = {
       summary:
         "At JCC, we wholeheartedly believe that children are a precious gift from the Lord, and our Children’s Ministry is passionately dedicated to nurturing their spiritual growth in a safe and welcoming environment. Here, kids can embark on a journey of faith through engaging, age-appropriate lessons and exciting activities. With captivating storytelling, interactive crafts, and fun games, we teach Biblical principles that encourage children to build a personal relationship with God.",
       image: {
-        url: "https://jcckent.org/wp-content/uploads/2024/06/children-1.jpg",
+        url: "/images/ministries/jcc-kidz-church.jpg",
         alt: "JCC Kidz Church at Jubilee Covenant Ministries",
       },
     },
@@ -268,7 +269,7 @@ export const FALLBACK_HOME_PAGE: ResolvedHomePage = {
       summary:
         "Welcome to Generation Restored, JCC’s Youth Ministry, where we are committed to guiding youth and young adults on their faith journeys in an ever-changing world. Our engaging events, volunteer opportunities, and career development workshops empower young people to grow spiritually, socially, and personally. We provide a safe space for youth to connect with peers, share the gospel through exciting activities, and exchange inspiring ideas. Join us in equipping the next generation to become leaders in their communities and passionate advocates for Christ!",
       image: {
-        url: "https://jcckent.org/wp-content/uploads/2024/06/Youth.jpg",
+        url: "/images/ministries/jcc-teens-ministry.jpg",
         alt: "JCC Teens Ministry at Jubilee Covenant Ministries",
       },
     },
@@ -278,7 +279,7 @@ export const FALLBACK_HOME_PAGE: ResolvedHomePage = {
       summary:
         "Join us in the powerful journey of prayer with our Intercessory Ministry, devoted to fulfilling the biblical call to pray without ceasing. Our dedicated team meets regularly to intercede for the needs of our church, community, and the world at large. We believe that prayer transforms lives and fills the atmosphere with God’s presence, creating an open space for His will to be fulfilled. Participate in our prayer meetings, enrich your personal prayer life, and access resources designed to equip you on your own prayer journey.",
       image: {
-        url: "https://jcckent.org/wp-content/uploads/2024/06/Prayers.jpg",
+        url: "/images/ministries/intercessory-ministry.jpg",
         alt: "Intercessory Ministry praying at Jubilee Covenant Ministries",
       },
     },
@@ -288,7 +289,7 @@ export const FALLBACK_HOME_PAGE: ResolvedHomePage = {
       summary:
         "Experience the heartbeat of our congregation through the Praise & Worship Ministry at JCC! Our talented musicians and vocalists lead vibrant worship experiences that draw you closer to God. We prioritize joyous praise and heartfelt worship, recognizing it as a vital expression of our faith. With a diverse repertoire of songs, we aim to create an atmosphere where individuals can encounter God’s love and grace, deepening their spiritual connection. Join us as we lift our voices in worship and usher in the presence of the Holy Spirit!",
       image: {
-        url: "https://jcckent.org/wp-content/uploads/2024/06/Worship.jpg",
+        url: "/images/ministries/praise-and-worship-ministry.jpg",
         alt: "Praise & Worship Ministry at Jubilee Covenant Ministries",
       },
     },
@@ -296,7 +297,7 @@ export const FALLBACK_HOME_PAGE: ResolvedHomePage = {
       id: "mens-ministry",
       title: "Men’s Ministry",
       image: {
-        url: "https://jcckent.org/wp-content/uploads/2025/04/Men-1170x460_c.jpg",
+        url: "/images/ministries/mens-ministry.jpg",
         alt: "Men’s Ministry at Jubilee Covenant Ministries",
       },
     },
@@ -304,7 +305,7 @@ export const FALLBACK_HOME_PAGE: ResolvedHomePage = {
       id: "outreach-ministry",
       title: "Outreach Ministry",
       image: {
-        url: "https://jcckent.org/wp-content/uploads/2025/04/Outreach-1170x460_c.jpg",
+        url: "/images/ministries/outreach-ministry.jpg",
         alt: "Outreach Ministry at Jubilee Covenant Ministries",
       },
     },
@@ -312,7 +313,7 @@ export const FALLBACK_HOME_PAGE: ResolvedHomePage = {
       id: "hospitality",
       title: "Hospitality",
       image: {
-        url: "https://jcckent.org/wp-content/uploads/2025/04/Hosp-1170x460_c.jpg",
+        url: "/images/ministries/hospitality-ministry.jpg",
         alt: "Hospitality ministry at Jubilee Covenant Ministries",
       },
     },
@@ -320,7 +321,7 @@ export const FALLBACK_HOME_PAGE: ResolvedHomePage = {
       id: "church-keepers",
       title: "Church Keepers",
       image: {
-        url: "https://jcckent.org/wp-content/uploads/2025/04/Church-Keepers-1170x460_c.jpg",
+        url: "/images/ministries/church-keepers-ministry.jpg",
         alt: "Church Keepers ministry at Jubilee Covenant Ministries",
       },
     },
@@ -328,7 +329,7 @@ export const FALLBACK_HOME_PAGE: ResolvedHomePage = {
       id: "couples-ministry",
       title: "Couples Ministry",
       image: {
-        url: "https://jcckent.org/wp-content/uploads/2025/04/Couples-1170x460_c.jpg",
+        url: "/images/ministries/couples-ministry.jpg",
         alt: "Couples Ministry at Jubilee Covenant Ministries",
       },
     },
@@ -337,7 +338,7 @@ export const FALLBACK_HOME_PAGE: ResolvedHomePage = {
     heading: "Pastor Steve's Desk",
     body: "We invite you to experience the warmth, community, and transformative love of Christ at Jubilee Covenant Ministries. Whether you’re seeking spiritual growth, meaningful relationships, or a place to belong, look no further—you are home. Come and be a part of our journey as we seek to love God and people together.. Discover a place where you can grow spiritually, connect with compassionate individuals, and experience the joy of worship. At Jubilee Covenant Ministries, you’re not just a guest; you’re family! Come and be a part of our community—where love, faith, and connection thrive!? You’re Welcome!",
     image: {
-      url: "https://jcckent.org/wp-content/uploads/2025/03/Picture-2.jpg",
+      url: "/images/leadership/pastor-steve-ndegwa.jpg",
       alt: "Pastor Steve Ndegwa, Lead Pastor of Jubilee Covenant Ministries",
     },
   },
@@ -385,7 +386,7 @@ export async function getSiteSettings(): Promise<ResolvedSiteSettings> {
     return FALLBACK_SITE_SETTINGS;
   }
 
-  const resolvedLogo = resolveSanityImage(raw.logo, 480);
+  const resolvedLogo = resolveSanityImage(raw.logo);
   const filteredAddresses = (raw.addresses ?? [])
     .map((addr) => addr.trim())
     .filter(Boolean);
@@ -433,7 +434,7 @@ export async function getHomePageData(): Promise<ResolvedHomePage> {
     .map((slide, idx) => {
       const fallbackSlide =
         FALLBACK_HOME_PAGE.heroSlides[idx] ?? FALLBACK_HOME_PAGE.heroSlides[0];
-      const image = resolveSanityImage(slide.image, 1920) ?? fallbackSlide?.image;
+      const image = resolveSanityImage(slide.image) ?? fallbackSlide?.image;
       const headline = slide.headline?.trim() || fallbackSlide?.headline;
       if (
         !image ||
@@ -455,7 +456,7 @@ export async function getHomePageData(): Promise<ResolvedHomePage> {
     .filter((s): s is NonNullable<typeof s> => s !== null);
 
   const welcomeBody = blocksToPlainText(rawHome?.welcomeSection?.body);
-  const welcomeImage = resolveSanityImage(rawHome?.welcomeSection?.image, 1200);
+  const welcomeImage = resolveSanityImage(rawHome?.welcomeSection?.image);
 
   const ministrySource =
     rawHome?.featuredMinistries && rawHome.featuredMinistries.length > 0
@@ -470,7 +471,7 @@ export async function getHomePageData(): Promise<ResolvedHomePage> {
           (m._id && item.id === m._id.replace(/^ministry-/, "")),
       );
       const image =
-        resolveSanityImage(m.featuredImage, 960) ?? fallbackMinistry?.image;
+        resolveSanityImage(m.featuredImage) ?? fallbackMinistry?.image;
       if (!m.title || !image) {
         return null;
       }
@@ -483,7 +484,7 @@ export async function getHomePageData(): Promise<ResolvedHomePage> {
     })
     .filter((m): m is NonNullable<typeof m> => m !== null);
 
-  const pastorImage = resolveSanityImage(rawHome?.pastorWelcome?.image, 1000);
+  const pastorImage = resolveSanityImage(rawHome?.pastorWelcome?.image);
 
   const sanityPanels: FeaturePanelData[] = (rawHome?.featurePanels ?? [])
     .map((p, idx) => {
@@ -493,7 +494,7 @@ export async function getHomePageData(): Promise<ResolvedHomePage> {
       if (!title || !description || (!p.title && !p.description)) {
         return null;
       }
-      const image = resolveSanityImage(p.image, 960);
+      const image = resolveSanityImage(p.image);
       return {
         id: p._key || fallbackPanel?.id || `feature-panel-${idx}`,
         title,

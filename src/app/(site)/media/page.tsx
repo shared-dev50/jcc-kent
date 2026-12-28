@@ -106,7 +106,7 @@ export default async function MediaPage() {
           </div>
 
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {VERIFIED_GALLERY_PHOTOS.map((photo, index) => (
+            {VERIFIED_GALLERY_PHOTOS.map((photo) => (
               <div
                 key={photo.url}
                 className="relative aspect-[4/3] w-full overflow-hidden bg-stone-200"
@@ -115,8 +115,7 @@ export default async function MediaPage() {
                   src={photo.url}
                   alt={photo.alt}
                   fill
-                  priority={index < 3}
-                  loading={index < 3 ? "eager" : "lazy"}
+                  loading="lazy"
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   className="object-cover object-center"
                 />

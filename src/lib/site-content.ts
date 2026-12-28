@@ -148,7 +148,7 @@ export const FALLBACK_ABOUT_PAGE: ResolvedAboutPage = {
     "Discover a place where you can grow spiritually, connect with compassionate individuals, and experience the joy of worship. At Jubilee Covenant Ministries, you’re not just a guest; you’re family! Come and be a part of our community—where love, faith, and connection thrive!",
   ],
   introImage: {
-    url: "https://jcckent.org/wp-content/uploads/2025/03/Picture-34.jpg",
+    url: "/images/community/welcome-fellowship.jpg",
     alt: "Community fellowship at Jubilee Covenant Ministries",
   },
   missionHeading: "Mission Statement",
@@ -196,11 +196,11 @@ export const FALLBACK_ABOUT_PAGE: ResolvedAboutPage = {
     "As the lead pastor and president of Jubilee Covenant Ministries, Pastor Steve holds an impressive array of academic qualifications, including degrees in Biblical Studies, Cross Cultural Studies, and an associate degree in Theological Studies, all acquired in California, along with an associate degree in ministry leadership and executive management from Regent University. His ministry journey began at the tender age of 12, and he has served in various capacities before stepping into his role as senior pastor. With a heart overflowing with compassion and a passion for the Gospel, Pastor Steve Ndegwa continues to make a profound impact in the lives of many, inviting all to experience the boundless love and grace of Christ.",
   ],
   pastorImage: {
-    url: "https://jcckent.org/wp-content/uploads/2025/03/Picture-2.jpg",
+    url: "/images/leadership/pastor-steve-ndegwa.jpg",
     alt: "Pastor Steve Ndegwa, Lead Pastor of Jubilee Covenant Ministries",
   },
   pastorSecondaryImage: {
-    url: "https://jcckent.org/wp-content/uploads/2025/03/Pastors.jpg",
+    url: "/images/leadership/pastor-steve-and-pst-shiku.jpg",
     alt: "Pastor Steve Ndegwa and Pst. Dr. Shiku Ndegwa",
   },
   seoTitle: "About Us",
@@ -249,7 +249,7 @@ const VERIFIED_MINISTRY_DETAILS: Record<string, VerifiedMinistryExtras> = {
     ],
     footerNote: "Our Main Events: Easter Kidz Fest and Summer Vbs / Talent Show.",
     secondaryImage: {
-      url: "https://jcckent.org/wp-content/uploads/2024/06/Children.jpg",
+      url: "/images/ministries/jcc-kidz-activity.jpg",
       alt: "Children participating in JCC Kidz Church",
     },
   },
@@ -326,62 +326,62 @@ export const VERIFIED_PRAYER_CONTENT = {
   lead: "Lead: Pastor Njoroge",
   body: "Join us in the powerful journey of prayer with our Intercessory Ministry, devoted to fulfilling the biblical call to pray without ceasing. Our dedicated team meets regularly to intercede for the needs of our church, community, and the world at large. We believe that prayer transforms lives and fills the atmosphere with God’s presence, creating an open space for His will to be fulfilled. Participate in our prayer meetings, enrich your personal prayer life, and access resources designed to equip you on your own prayer journey. Together, we foster a vibrant culture of prayer that strengthens our community and impacts lives profoundly.",
   primaryImage: {
-    url: "https://jcckent.org/wp-content/uploads/2025/03/Steve-Prayer.jpg",
+    url: "/images/leadership/pastor-steve-prayer.jpg",
     alt: "Prayer ministry at Jubilee Covenant Ministries",
   },
   secondaryImage: {
-    url: "https://jcckent.org/wp-content/uploads/2024/06/Prayers.jpg",
+    url: "/images/ministries/intercessory-ministry.jpg",
     alt: "Intercessory prayer gathering at Jubilee Covenant Ministries",
   },
 };
 
 export const VERIFIED_GALLERY_PHOTOS: ImageAsset[] = [
   {
-    url: "https://jcckent.org/wp-content/uploads/2025/03/Pastors.jpg",
+    url: "/images/leadership/pastor-steve-and-pst-shiku.jpg",
     alt: "Pastors of Jubilee Covenant Ministries",
   },
   {
-    url: "https://jcckent.org/wp-content/uploads/2025/03/Steve-Prayer.jpg",
+    url: "/images/leadership/pastor-steve-prayer.jpg",
     alt: "Prayer moment at Jubilee Covenant Ministries",
   },
   {
-    url: "https://jcckent.org/wp-content/uploads/2024/06/Worship.jpg",
+    url: "/images/ministries/praise-and-worship-ministry.jpg",
     alt: "Praise and worship at Jubilee Covenant Ministries",
   },
   {
-    url: "https://jcckent.org/wp-content/uploads/2024/06/Prayers.jpg",
+    url: "/images/ministries/intercessory-ministry.jpg",
     alt: "Intercessory prayer at Jubilee Covenant Ministries",
   },
   {
-    url: "https://jcckent.org/wp-content/uploads/2024/09/Women.jpg",
+    url: "/images/ministries/womens-ministry.jpg",
     alt: "Women’s Ministry fellowship at Jubilee Covenant Ministries",
   },
   {
-    url: "https://jcckent.org/wp-content/uploads/2024/06/Youth.jpg",
+    url: "/images/ministries/jcc-teens-ministry.jpg",
     alt: "JCC Teens Ministry gathering",
   },
   {
-    url: "https://jcckent.org/wp-content/uploads/2024/06/Children.jpg",
+    url: "/images/ministries/jcc-kidz-activity.jpg",
     alt: "JCC Kidz Church activity",
   },
   {
-    url: "https://jcckent.org/wp-content/uploads/2024/06/children-1.jpg",
+    url: "/images/ministries/jcc-kidz-church.jpg",
     alt: "Children worshipping at JCC Kidz Church",
   },
   {
-    url: "https://jcckent.org/wp-content/uploads/2024/01/Sliop.jpg",
+    url: "/images/gallery/community-gathering-1.jpg",
     alt: "Jubilee Covenant Ministries community gathering",
   },
   {
-    url: "https://jcckent.org/wp-content/uploads/2024/01/Sliop-2.jpg",
+    url: "/images/gallery/church-event-2.jpg",
     alt: "Jubilee Covenant Ministries church event",
   },
   {
-    url: "https://jcckent.org/wp-content/uploads/2024/01/sliop5.jpg",
+    url: "/images/gallery/worship-gathering-3.jpg",
     alt: "Worship gathering at Jubilee Covenant Ministries",
   },
   {
-    url: "https://jcckent.org/wp-content/uploads/2024/01/slop55.jpg",
+    url: "/images/gallery/fellowship-moment-4.jpg",
     alt: "Fellowship moment at Jubilee Covenant Ministries",
   },
 ];
@@ -399,11 +399,10 @@ export async function getAboutPageData(): Promise<ResolvedAboutPage> {
   const introParagraphs = blocksToParagraphs(raw.introBody);
   const missionParagraphs = blocksToParagraphs(raw.missionBody);
   const pastorParagraphs = blocksToParagraphs(raw.pastorBio);
-  const introImage = resolveSanityImage(raw.introImage, 1200);
-  const pastorImage = resolveSanityImage(raw.pastorImage, 1000);
+  const introImage = resolveSanityImage(raw.introImage);
+  const pastorImage = resolveSanityImage(raw.pastorImage);
   const pastorSecondaryImage = resolveSanityImage(
     raw.pastorSecondaryImage,
-    1000,
   );
   const visionPillars = (raw.visionPillars ?? [])
     .map((item) => item.trim())
@@ -453,7 +452,7 @@ function mapSanityMinistry(raw: RawMinistryFull): ResolvedMinistry | null {
   const fallback = raw.slug
     ? FALLBACK_MINISTRIES.find((item) => item.slug === raw.slug)
     : undefined;
-  const image = resolveSanityImage(raw.featuredImage, 1200) ?? fallback?.image;
+  const image = resolveSanityImage(raw.featuredImage) ?? fallback?.image;
   if (!raw.title || !raw.slug || !image) {
     return null;
   }
@@ -476,7 +475,7 @@ function mapSanityMinistry(raw: RawMinistryFull): ResolvedMinistry | null {
     mappedValues.length > 0 ? mappedValues : fallback?.values;
 
   const secondaryImage =
-    resolveSanityImage(raw.secondaryImage, 1200) ?? fallback?.secondaryImage;
+    resolveSanityImage(raw.secondaryImage) ?? fallback?.secondaryImage;
 
   return {
     id: raw._id || raw.slug,
@@ -558,7 +557,7 @@ export async function getUpcomingEvents(): Promise<ResolvedEvent[]> {
       location: e.location || undefined,
       summary: e.summary || undefined,
       registrationUrl: e.registrationUrl || undefined,
-      image: resolveSanityImage(e.featuredImage, 960) || undefined,
+      image: resolveSanityImage(e.featuredImage) || undefined,
     }));
 }
 
@@ -587,6 +586,6 @@ export async function getSermons(): Promise<ResolvedSermon[]> {
       videoUrl: s.videoUrl || undefined,
       audioUrl: s.audioUrl || undefined,
       summary: s.summary || undefined,
-      thumbnail: resolveSanityImage(s.thumbnail, 960) || undefined,
+      thumbnail: resolveSanityImage(s.thumbnail) || undefined,
     }));
 }
