@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
+import { PrayerRequestForm } from "@/components/forms/PrayerRequestForm";
 import { Container } from "@/components/layout/Container";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { getSiteSettings } from "@/lib/homepage-data";
@@ -32,25 +33,7 @@ export default async function PrayerPage() {
                 {VERIFIED_PRAYER_CONTENT.body}
               </p>
 
-              <div className="space-y-4 border-t border-stone-200 pt-8">
-                <h2 className="font-serif text-2xl font-normal text-stone-950">
-                  Prayer Request
-                </h2>
-                {settings.email ? (
-                  <div className="flex flex-wrap items-center gap-4 pt-1">
-                    <a
-                      href={`mailto:${settings.email}?subject=${encodeURIComponent("Prayer Request")}`}
-                      className="inline-flex items-center gap-3 bg-stone-950 px-6 py-3 text-xs font-medium uppercase tracking-[0.16em] text-white transition-colors hover:bg-stone-800"
-                    >
-                      <span>Email a Prayer Request</span>
-                      <span aria-hidden="true">&rarr;</span>
-                    </a>
-                    <span className="text-sm text-stone-600">
-                      {settings.email}
-                    </span>
-                  </div>
-                ) : null}
-              </div>
+              <PrayerRequestForm contactEmail={settings.email} />
 
               <div className="flex flex-wrap gap-6 border-t border-stone-200 pt-8 text-xs font-medium uppercase tracking-[0.16em] text-stone-700">
                 <Link

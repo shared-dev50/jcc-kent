@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { GetInvolvedForm } from "@/components/forms/GetInvolvedForm";
 import { Container } from "@/components/layout/Container";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { getSiteSettings } from "@/lib/homepage-data";
@@ -26,7 +27,7 @@ export default async function GetInvolvedPage() {
       <section className="bg-white py-20 sm:py-28">
         <Container>
           <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
-            <div className="space-y-6 lg:col-span-6">
+            <div className="space-y-6 lg:col-span-5">
               <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#8c6a3f]">
                 Home Fellowships
               </p>
@@ -48,45 +49,23 @@ export default async function GetInvolvedPage() {
                   </li>
                 ))}
               </ul>
-            </div>
 
-            <div className="space-y-6 border-t border-stone-200 pt-10 lg:col-span-6 lg:border-l lg:border-t-0 lg:pl-14 lg:pt-0">
-              <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#8c6a3f]">
-                Next Steps
-              </p>
-              <h2 className="font-serif text-3xl font-normal leading-[1.15] tracking-tight text-stone-950 sm:text-4xl">
-                Areas of Involvement
-              </h2>
-              <div className="h-px w-14 bg-stone-300" aria-hidden="true" />
-
-              <ul className="grid gap-3 sm:grid-cols-2">
-                {VERIFIED_GET_INVOLVED.involvementOptions.map((option) => (
-                  <li
-                    key={option}
-                    className="border-b border-stone-200 py-2.5 text-sm text-stone-800 sm:text-base"
-                  >
-                    {option}
-                  </li>
-                ))}
-              </ul>
-
-              <div className="flex flex-wrap items-center gap-4 pt-4">
-                {settings.email ? (
-                  <a
-                    href={`mailto:${settings.email}?subject=${encodeURIComponent("Get Involved at JCC Kent")}`}
-                    className="inline-flex items-center gap-3 bg-stone-950 px-6 py-3 text-xs font-medium uppercase tracking-[0.16em] text-white transition-colors hover:bg-stone-800"
-                  >
-                    <span>Connect by Email</span>
-                    <span aria-hidden="true">&rarr;</span>
-                  </a>
-                ) : null}
+              <div className="pt-4">
                 <Link
                   href="/ministries"
                   className="inline-flex items-center gap-2 border border-stone-300 px-6 py-3 text-xs font-medium uppercase tracking-[0.16em] text-stone-900 transition-colors hover:border-stone-900"
                 >
                   <span>Explore Ministries</span>
+                  <span aria-hidden="true">&rarr;</span>
                 </Link>
               </div>
+            </div>
+
+            <div className="lg:col-span-7">
+              <GetInvolvedForm
+                involvementOptions={VERIFIED_GET_INVOLVED.involvementOptions}
+                contactEmail={settings.email}
+              />
             </div>
           </div>
         </Container>

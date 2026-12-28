@@ -111,6 +111,11 @@ export default async function MinistriesPage() {
                   <h3 className="mt-4 font-serif text-xl font-normal tracking-tight text-stone-950">
                     {ministry.title}
                   </h3>
+                  {ministry.summary ? (
+                    <p className="mt-2 text-xs leading-[1.7] text-stone-700">
+                      {ministry.summary}
+                    </p>
+                  ) : null}
                 </article>
               ))}
             </div>

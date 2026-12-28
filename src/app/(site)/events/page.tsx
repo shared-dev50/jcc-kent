@@ -4,8 +4,9 @@ import Link from "next/link";
 
 import { Container } from "@/components/layout/Container";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { getSiteSettings } from "@/lib/homepage-data";
-import { getUpcomingEvents } from "@/lib/site-content";
+import { getDevDemoEvent, getUpcomingEvents } from "@/lib/site-content";
 
 export const metadata: Metadata = {
   title: "Events",
@@ -25,10 +26,13 @@ function formatEventDate(isoDate: string): string {
 }
 
 export default async function EventsPage() {
-  const [events, settings] = await Promise.all([
+  const [liveEvents, settings] = await Promise.all([
     getUpcomingEvents(),
     getSiteSettings(),
   ]);
+
+  const demoEvent = liveEvents.length === 0 ? getDevDemoEvent() : null;
+  const events = liveEvents.length > 0 ? liveEvents : demoEvent ? [demoEvent] : [];
 
   return (
     <>
@@ -36,6 +40,17 @@ export default async function EventsPage() {
 
       <section className="bg-white py-20 sm:py-28">
         <Container>
+          {demoEvent ? (
+            <div className="mb-10 border border-amber-200 bg-amber-50/70 p-5 text-sm leading-relaxed text-amber-950">
+              <strong className="font-semibold">
+                SAMPLE / DEMONSTRATION ONLY:
+              </strong>{" "}
+              The preview card below is a fictional development-only fixture to
+              demonstrate event listing and detail layouts. It is automatically
+              hidden in production builds.
+            </div>
+          ) : null}
+
           {events.length > 0 ? (
             <div className="divide-y divide-stone-200 border-y border-stone-200">
               {events.map((event) => (
@@ -45,16 +60,21 @@ export default async function EventsPage() {
                 >
                   {event.image ? (
                     <div className="lg:col-span-4">
-                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-stone-100">
-                        <Image
-                          src={event.image.url}
-                          alt={event.image.alt}
-                          fill
-                          loading="lazy"
-                          sizes="(max-width: 1024px) 100vw, 33vw"
-                          className="object-cover object-center"
-                        />
-                      </div>
+                      <Link
+                        href={`/events/${event.slug}`}
+                        className="block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stone-900"
+                      >
+                        <div className="relative aspect-[16/10] w-full overflow-hidden bg-stone-100">
+                          <Image
+                            src={event.image.url}
+                            alt={event.image.alt}
+                            fill
+                            loading="lazy"
+                            sizes="(max-width: 1024px) 100vw, 33vw"
+                            className="object-cover object-center"
+                          />
+                        </div>
+                      </Link>
                     </div>
                   ) : null}
 
@@ -65,11 +85,24 @@ export default async function EventsPage() {
                         : "space-y-3 lg:col-span-12"
                     }
                   >
-                    <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#8c6a3f]">
-                      {formatEventDate(event.startDate)}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#8c6a3f]">
+                        {formatEventDate(event.startDate)}
+                      </p>
+                      {event.isDemoPreview ? (
+                        <StatusBadge
+                          label="SAMPLE / DEMONSTRATION ONLY"
+                          tone="pending"
+                        />
+                      ) : null}
+                    </div>
                     <h2 className="font-serif text-3xl font-normal tracking-tight text-stone-950">
-                      {event.title}
+                      <Link
+                        href={`/events/${event.slug}`}
+                        className="transition-colors hover:text-[#8c6a3f]"
+                      >
+                        {event.title}
+                      </Link>
                     </h2>
                     {event.location ? (
                       <p className="text-sm text-stone-600">{event.location}</p>
@@ -79,19 +112,30 @@ export default async function EventsPage() {
                         {event.summary}
                       </p>
                     ) : null}
-                    {event.registrationUrl ? (
-                      <div className="pt-2">
+                    <div className="flex flex-wrap items-center gap-6 pt-2">
+                      <Link
+                        href={`/events/${event.slug}`}
+                        className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.16em] text-stone-900 underline decoration-stone-400 underline-offset-4 transition-colors hover:decoration-stone-950"
+                      >
+                        <span>
+                          {event.isDemoPreview
+                            ? "View Sample Detail Layout"
+                            : "View Event Details"}
+                        </span>
+                        <span aria-hidden="true">&rarr;</span>
+                      </Link>
+                      {!event.isDemoPreview && event.registrationUrl ? (
                         <a
                           href={event.registrationUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.16em] text-stone-900 underline decoration-stone-400 underline-offset-4 transition-colors hover:decoration-stone-950"
+                          className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.16em] text-stone-700 underline decoration-stone-400 underline-offset-4 transition-colors hover:text-stone-950 hover:decoration-stone-950"
                         >
-                          <span>Event Details</span>
+                          <span>Registration Info</span>
                           <span aria-hidden="true">&rarr;</span>
                         </a>
-                      </div>
-                    ) : null}
+                      ) : null}
+                    </div>
                   </div>
                 </article>
               ))}

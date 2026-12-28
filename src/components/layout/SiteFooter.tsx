@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import type { ResolvedSiteSettings } from "@/lib/homepage-data";
@@ -27,13 +28,42 @@ export function SiteFooter({ settings }: SiteFooterProps) {
     <footer className="border-t border-stone-800 bg-[#141311] text-stone-300">
       <Container className="py-16 lg:py-20">
         <div className="grid gap-12 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-5">
-            <p className="font-serif text-2xl font-medium tracking-tight text-white">
-              {settings.churchName}
-            </p>
-            <p className="max-w-md text-sm leading-relaxed text-stone-400">
-              {settings.footerBlurb}
-            </p>
+          <div className="space-y-6 lg:col-span-5">
+            <Link
+              href="/"
+              className="inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            >
+              <Image
+                src={settings.logo.url}
+                alt={settings.logo.alt}
+                width={154}
+                height={55}
+                loading="lazy"
+                className="h-10 w-auto object-contain brightness-0 invert"
+              />
+            </Link>
+
+            <div className="space-y-1.5">
+              <p className="font-serif text-xl font-normal tracking-tight text-white">
+                {settings.churchName}
+              </p>
+              <p className="text-xs uppercase tracking-[0.18em] text-stone-500">
+                Kent, Washington &middot; Sundays
+              </p>
+            </div>
+
+            <div className="border-t border-stone-800/80 pt-5">
+              <p className="text-xs uppercase tracking-[0.16em] text-stone-500">
+                Need Prayer?
+              </p>
+              <Link
+                href="/prayer"
+                className="mt-2 inline-flex items-center gap-2 text-sm text-stone-200 underline decoration-stone-600 underline-offset-4 transition-colors hover:text-white hover:decoration-white"
+              >
+                <span>Submit a Prayer Request</span>
+                <span aria-hidden="true">&rarr;</span>
+              </Link>
+            </div>
           </div>
 
           <div className="lg:col-span-3">

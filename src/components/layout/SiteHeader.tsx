@@ -9,39 +9,108 @@ import type { ResolvedSiteSettings } from "@/lib/homepage-data";
 
 import { Container } from "./Container";
 
+export interface HeaderMinistryLink {
+  title: string;
+  slug: string;
+}
+
 interface SiteHeaderProps {
   settings: ResolvedSiteSettings;
+  ministries?: HeaderMinistryLink[];
+}
+
+interface DropdownLink {
+  label: string;
+  href: string;
 }
 
 interface NavItem {
+  id: string;
   label: string;
   href: string;
   external?: boolean;
+  children?: DropdownLink[];
 }
 
-export function SiteHeader({ settings }: SiteHeaderProps) {
+const DEFAULT_HEADER_MINISTRIES: HeaderMinistryLink[] = [
+  { title: "Women’s Ministry", slug: "womens-ministry" },
+  { title: "JCC Kidz Church", slug: "jcc-kidz-church" },
+  { title: "JCC Teens Ministry", slug: "jcc-teens-ministry" },
+  { title: "Intercessory Ministry", slug: "intercessory-ministry" },
+  { title: "Praise & Worship Ministry", slug: "praise-worship-ministry" },
+];
+
+export function SiteHeader({
+  settings,
+  ministries = DEFAULT_HEADER_MINISTRIES,
+}: SiteHeaderProps) {
   const pathname = usePathname();
   const isHome = pathname === "/";
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [hasScrolled, setHasScrolled] = useState(false);
   const [isPastHero, setIsPastHero] = useState(false);
 
   const navItems: NavItem[] = [
-    { label: "Home", href: "/" },
-    { label: "About", href: "/about" },
-    { label: "Ministries", href: "/ministries" },
-    { label: "Events", href: "/events" },
-    { label: "Media", href: "/media" },
+    { id: "home", label: "Home", href: "/" },
     {
+      id: "about",
+      label: "About",
+      href: "/about",
+      children: [
+        { label: "Who We Are", href: "/about" },
+        { label: "Meet Our Pastor", href: "/about#pastor" },
+        { label: "What We Believe", href: "/about#statement-of-faith" },
+        { label: "Get Involved", href: "/get-involved" },
+        { label: "Prayer", href: "/prayer" },
+      ],
+    },
+    {
+      id: "ministries",
+      label: "Ministries",
+      href: "/ministries",
+      children: [
+        { label: "All Ministries", href: "/ministries" },
+        ...ministries.map((m) => ({
+          label: m.title,
+          href: `/ministries/${m.slug}`,
+        })),
+      ],
+    },
+    { id: "events", label: "Events", href: "/events" },
+    { id: "media", label: "Media", href: "/media" },
+    {
+      id: "give",
       label: "Give",
       href: settings.givingUrl || "/give",
       external: Boolean(
         settings.givingUrl && /^https?:\/\//.test(settings.givingUrl),
       ),
     },
-    { label: "Contact", href: "/contact" },
+    { id: "contact", label: "Contact", href: "/contact" },
   ];
+
+  const isPathMatch = (href: string): boolean => {
+    if (href === "/") {
+      return pathname === "/";
+    }
+    const baseHref = href.split("#")[0];
+    return pathname === baseHref || pathname.startsWith(`${baseHref}/`);
+  };
+
+  const isItemActive = (item: NavItem): boolean => {
+    if (item.external) {
+      return false;
+    }
+    if (isPathMatch(item.href)) {
+      return true;
+    }
+    if (item.children) {
+      return item.children.some((child) => isPathMatch(child.href));
+    }
+    return false;
+  };
 
   useEffect(() => {
     if (!isHome) {
@@ -65,17 +134,18 @@ export function SiteHeader({ settings }: SiteHeaderProps) {
   }, [isHome]);
 
   useEffect(() => {
-    if (!menuOpen) {
+    if (!menuOpen && !openDropdown) {
       return;
     }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setMenuOpen(false);
+        setOpenDropdown(null);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [menuOpen]);
+  }, [menuOpen, openDropdown]);
 
   const isOverlayMode = isHome && !isPastHero && !menuOpen;
 
@@ -85,13 +155,20 @@ export function SiteHeader({ settings }: SiteHeaderProps) {
       ? "border-white/15 bg-stone-950/55 backdrop-blur-md"
       : "border-transparent bg-transparent";
 
-  const navLinkClass = isOverlayMode
-    ? "text-xs font-medium uppercase tracking-[0.14em] text-white/90 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-    : "text-xs font-medium uppercase tracking-[0.14em] text-stone-700 transition-colors hover:text-stone-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stone-900";
-
   const focusOutlineClass = isOverlayMode
     ? "focus-visible:outline-white"
     : "focus-visible:outline-stone-900";
+
+  const getDesktopLinkClass = (active: boolean) =>
+    `relative inline-flex items-center py-1 text-xs font-medium uppercase tracking-[0.14em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 ${focusOutlineClass} ${
+      isOverlayMode
+        ? active
+          ? "text-white after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:bg-[#c7a77b]"
+          : "text-white/85 hover:text-white"
+        : active
+          ? "text-stone-950 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-[1.5px] after:bg-[#8c6a3f]"
+          : "text-stone-600 hover:text-stone-950"
+    }`;
 
   return (
     <header
@@ -99,11 +176,14 @@ export function SiteHeader({ settings }: SiteHeaderProps) {
         isHome ? "fixed inset-x-0 top-0" : "sticky top-0"
       } z-50 border-b transition-colors duration-300 ${headerSurfaceClass}`}
     >
-      <Container className="flex h-20 items-center justify-between gap-6">
+      <Container className="flex h-20 items-center justify-between gap-4">
         <Link
           href="/"
           className={`flex shrink-0 items-center focus-visible:outline-2 focus-visible:outline-offset-4 ${focusOutlineClass}`}
-          onClick={() => setMenuOpen(false)}
+          onClick={() => {
+            setMenuOpen(false);
+            setOpenDropdown(null);
+          }}
         >
           <Image
             src={settings.logo.url}
@@ -119,29 +199,138 @@ export function SiteHeader({ settings }: SiteHeaderProps) {
 
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-7 lg:flex"
+          className="hidden items-center gap-5 lg:flex xl:gap-6"
         >
-          {navItems.map((item) =>
-            item.external ? (
-              <a
-                key={item.label}
-                href={item.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={navLinkClass}
-              >
-                {item.label}
-              </a>
-            ) : (
+          {navItems.map((item) => {
+            const active = isItemActive(item);
+            const hasChildren = Boolean(item.children && item.children.length > 0);
+            const isOpen = openDropdown === item.id;
+
+            if (item.external) {
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={getDesktopLinkClass(false)}
+                >
+                  {item.label}
+                </a>
+              );
+            }
+
+            if (hasChildren && item.children) {
+              const menuId = `desktop-menu-${item.id}`;
+              return (
+                <div
+                  key={item.id}
+                  className="relative flex items-center gap-1"
+                  onMouseEnter={() => setOpenDropdown(item.id)}
+                  onMouseLeave={() =>
+                    setOpenDropdown((prev) => (prev === item.id ? null : prev))
+                  }
+                  onBlur={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget)) {
+                      setOpenDropdown((prev) =>
+                        prev === item.id ? null : prev,
+                      );
+                    }
+                  }}
+                >
+                  <Link
+                    href={item.href}
+                    aria-current={isPathMatch(item.href) ? "page" : undefined}
+                    onClick={() => setOpenDropdown(null)}
+                    className={getDesktopLinkClass(active)}
+                  >
+                    {item.label}
+                  </Link>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={menuId}
+                    aria-label={`${item.label} submenu`}
+                    onClick={() =>
+                      setOpenDropdown((prev) =>
+                        prev === item.id ? null : item.id,
+                      )
+                    }
+                    className={`inline-flex h-5 w-5 items-center justify-center rounded-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${focusOutlineClass} ${
+                      isOverlayMode
+                        ? "text-white/75 hover:text-white"
+                        : "text-stone-500 hover:text-stone-950"
+                    }`}
+                  >
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 16 16"
+                      className={`h-3 w-3 transition-transform duration-200 ${
+                        isOpen ? "rotate-180" : ""
+                      }`}
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                    >
+                      <path d="M4 6l4 4 4-4" />
+                    </svg>
+                  </button>
+
+                  {isOpen ? (
+                    <div
+                      id={menuId}
+                      className="absolute left-0 top-full z-50 pt-3"
+                    >
+                      <ul className="min-w-56 border border-stone-200 bg-white py-2 shadow-lg">
+                        {item.children.map((child) => {
+                          const childExact =
+                            !child.href.includes("#") && pathname === child.href;
+                          return (
+                            <li key={child.href}>
+                              <Link
+                                href={child.href}
+                                aria-current={childExact ? "page" : undefined}
+                                onClick={() => setOpenDropdown(null)}
+                                className={`block px-4 py-2 text-xs font-medium tracking-[0.06em] transition-colors focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-stone-900 ${
+                                  childExact
+                                    ? "bg-[#faf8f5] text-[#8c6a3f]"
+                                    : "text-stone-700 hover:bg-stone-50 hover:text-stone-950"
+                                }`}
+                              >
+                                {child.label}
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  ) : null}
+                </div>
+              );
+            }
+
+            return (
               <Link
-                key={item.label}
+                key={item.id}
                 href={item.href}
-                className={navLinkClass}
+                aria-current={isPathMatch(item.href) ? "page" : undefined}
+                className={getDesktopLinkClass(active)}
               >
                 {item.label}
               </Link>
-            ),
-          )}
+            );
+          })}
+
+          <Link
+            href="/contact"
+            className={`ml-2 inline-flex items-center px-4 py-2 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 ${focusOutlineClass} ${
+              isOverlayMode
+                ? "border border-white/75 bg-white/10 text-white hover:bg-white hover:text-stone-950"
+                : "bg-stone-950 text-white hover:bg-stone-800"
+            }`}
+          >
+            Plan Your Visit
+          </Link>
         </nav>
 
         <button
@@ -185,33 +374,84 @@ export function SiteHeader({ settings }: SiteHeaderProps) {
       {menuOpen ? (
         <div
           id="mobile-navigation"
-          className="border-t border-stone-200 bg-white lg:hidden"
+          className="max-h-[calc(100svh-5rem)] overflow-y-auto border-t border-stone-200 bg-white lg:hidden"
         >
           <Container className="py-5">
-            <nav aria-label="Mobile navigation" className="flex flex-col divide-y divide-stone-100">
-              {navItems.map((item) =>
-                item.external ? (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="py-3.5 text-sm font-medium uppercase tracking-[0.14em] text-stone-800 transition-colors hover:text-stone-950"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    {item.label}
-                  </a>
-                ) : (
-                  <Link
-                    key={item.label}
-                    href={item.href}
-                    className="py-3.5 text-sm font-medium uppercase tracking-[0.14em] text-stone-800 transition-colors hover:text-stone-950"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    {item.label}
-                  </Link>
-                ),
-              )}
+            <nav
+              aria-label="Mobile navigation"
+              className="flex flex-col divide-y divide-stone-100"
+            >
+              {navItems.map((item) => {
+                const active = isItemActive(item);
+                if (item.external) {
+                  return (
+                    <a
+                      key={item.id}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="py-3.5 text-sm font-medium uppercase tracking-[0.14em] text-stone-800 transition-colors hover:text-stone-950"
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      {item.label}
+                    </a>
+                  );
+                }
+
+                return (
+                  <div key={item.id} className="py-3">
+                    <Link
+                      href={item.href}
+                      aria-current={isPathMatch(item.href) ? "page" : undefined}
+                      className={`block border-l-2 py-0.5 pl-3 text-sm font-medium uppercase tracking-[0.14em] transition-colors ${
+                        active
+                          ? "border-[#8c6a3f] text-stone-950"
+                          : "border-transparent text-stone-700 hover:text-stone-950"
+                      }`}
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      {item.label}
+                    </Link>
+
+                    {item.children && item.children.length > 0 ? (
+                      <ul className="mt-2 space-y-1 pl-6">
+                        {item.children.map((child) => {
+                          const childExact =
+                            !child.href.includes("#") &&
+                            pathname === child.href;
+                          return (
+                            <li key={child.href}>
+                              <Link
+                                href={child.href}
+                                aria-current={childExact ? "page" : undefined}
+                                className={`block py-1.5 text-xs font-medium tracking-[0.06em] transition-colors ${
+                                  childExact
+                                    ? "text-[#8c6a3f]"
+                                    : "text-stone-600 hover:text-stone-950"
+                                }`}
+                                onClick={() => setMenuOpen(false)}
+                              >
+                                {child.label}
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    ) : null}
+                  </div>
+                );
+              })}
+
+              <div className="pt-4">
+                <Link
+                  href="/contact"
+                  onClick={() => setMenuOpen(false)}
+                  className="inline-flex w-full items-center justify-center gap-2 bg-stone-950 px-6 py-3.5 text-xs font-medium uppercase tracking-[0.16em] text-white transition-colors hover:bg-stone-800"
+                >
+                  <span>Plan Your Visit</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </Link>
+              </div>
             </nav>
           </Container>
         </div>

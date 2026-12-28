@@ -14,6 +14,7 @@ interface HeroVideoProps {
 const DEFAULT_POSTER_URL = "/images/hero/hero-worship-main.jpg";
 const DEFAULT_POSTER_ALT =
   "Congregation worshipping together at Jubilee Covenant Ministries";
+const SLOW_LOAD_FALLBACK_MS = 1500;
 
 function subscribeReducedMotion(callback: () => void) {
   const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -31,7 +32,10 @@ function getReducedMotionServerSnapshot() {
 
 export function HeroVideo({ slide }: HeroVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [isVideoReady, setIsVideoReady] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
+  const [showSlowFallback, setShowSlowFallback] = useState(false);
 
   const prefersReducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
@@ -39,21 +43,61 @@ export function HeroVideo({ slide }: HeroVideoProps) {
     getReducedMotionServerSnapshot,
   );
 
-  const showVideo = !prefersReducedMotion && !videoFailed;
+  const shouldUseVideo =
+    !prefersReducedMotion && !videoFailed && !autoplayBlocked;
+  const shouldShowPoster = !shouldUseVideo || (showSlowFallback && !isVideoReady);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || !showVideo) {
+    if (!video || !shouldUseVideo) {
       return;
     }
+
+    let cancelled = false;
     video.muted = true;
-    const playPromise = video.play();
-    if (playPromise && typeof playPromise.catch === "function") {
-      playPromise.catch(() => {
-        // Keep the static poster layer visible if autoplay is restricted.
-      });
+
+    const handleReady = () => {
+      if (!cancelled) {
+        setIsVideoReady(true);
+      }
+    };
+
+    if (video.readyState >= 2) {
+      queueMicrotask(handleReady);
     }
-  }, [showVideo]);
+
+    video.addEventListener("loadeddata", handleReady);
+    video.addEventListener("canplay", handleReady);
+
+    const slowFallbackTimer = window.setTimeout(() => {
+      if (!cancelled && video.readyState < 2) {
+        setShowSlowFallback(true);
+      }
+    }, SLOW_LOAD_FALLBACK_MS);
+
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.then === "function") {
+      playPromise.then(
+        () => {
+          if (!cancelled && video.readyState >= 2) {
+            setIsVideoReady(true);
+          }
+        },
+        () => {
+          if (!cancelled) {
+            setAutoplayBlocked(true);
+          }
+        },
+      );
+    }
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(slowFallbackTimer);
+      video.removeEventListener("loadeddata", handleReady);
+      video.removeEventListener("canplay", handleReady);
+    };
+  }, [shouldUseVideo]);
 
   const eyebrow = slide?.eyebrow || "Jubilee Covenant Ministries";
   const headline = slide?.headline || "Worship With Us";
@@ -71,18 +115,21 @@ export function HeroVideo({ slide }: HeroVideoProps) {
       aria-label={headline}
       className="relative flex min-h-[100svh] w-full items-end overflow-hidden bg-stone-950"
     >
-      <div className="absolute inset-0">
-        <Image
-          src={posterUrl}
-          alt={posterAlt}
-          fill
-          preload
-          fetchPriority="high"
-          sizes="100vw"
-          className="object-cover object-[42%_center] md:object-center"
-        />
+      <div className="absolute inset-0 bg-gradient-to-br from-stone-900 via-stone-950 to-black">
+        {shouldShowPoster ? (
+          <Image
+            src={posterUrl}
+            alt={posterAlt}
+            fill
+            preload={prefersReducedMotion}
+            fetchPriority={prefersReducedMotion ? "high" : undefined}
+            loading={prefersReducedMotion ? undefined : "eager"}
+            sizes="100vw"
+            className="object-cover object-[42%_center] md:object-center"
+          />
+        ) : null}
 
-        {showVideo ? (
+        {shouldUseVideo ? (
           <video
             ref={videoRef}
             aria-hidden="true"
@@ -90,10 +137,13 @@ export function HeroVideo({ slide }: HeroVideoProps) {
             muted
             loop
             playsInline
-            preload="metadata"
-            poster={posterUrl}
+            preload="auto"
+            onLoadedData={() => setIsVideoReady(true)}
+            onCanPlay={() => setIsVideoReady(true)}
             onError={() => setVideoFailed(true)}
-            className="absolute inset-0 h-full w-full object-cover object-[42%_center] md:object-center"
+            className={`absolute inset-0 h-full w-full object-cover object-[42%_center] transition-opacity duration-500 ease-out motion-reduce:transition-none md:object-center ${
+              isVideoReady ? "opacity-100" : "opacity-0"
+            }`}
           >
             <source src="/videos/video.mp4" type="video/mp4" />
           </video>

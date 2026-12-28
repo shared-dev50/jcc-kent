@@ -60,8 +60,10 @@ export interface ResolvedEvent {
   endDate?: string;
   location?: string;
   summary?: string;
+  details?: string[];
   registrationUrl?: string;
   image?: ImageAsset;
+  isDemoPreview?: boolean;
 }
 
 export interface ResolvedSermon {
@@ -458,13 +460,6 @@ function mapSanityMinistry(raw: RawMinistryFull): ResolvedMinistry | null {
   }
 
   const paragraphs = blocksToParagraphs(raw.description);
-  const effectiveParagraphs =
-    paragraphs.length > 0
-      ? paragraphs
-      : raw.summary
-        ? [raw.summary]
-        : (fallback?.paragraphs ?? []);
-
   const mappedValues = (raw.values ?? [])
     .filter((v): v is { label: string; text: string } =>
       Boolean(v.label?.trim() && v.text?.trim()),
@@ -477,20 +472,40 @@ function mapSanityMinistry(raw: RawMinistryFull): ResolvedMinistry | null {
   const secondaryImage =
     resolveSanityImage(raw.secondaryImage) ?? fallback?.secondaryImage;
 
+  const effectiveParagraphs =
+    paragraphs.length > 0 ? paragraphs : (fallback?.paragraphs ?? []);
+
+  const leaders = raw.leaders || fallback?.leaders || undefined;
+  const subtitle = raw.subtitle || fallback?.subtitle || undefined;
+  const footerNote = raw.footerNote || fallback?.footerNote || undefined;
+  const meetingSchedule = raw.meetingSchedule || undefined;
+  const summary = raw.summary || fallback?.summary || undefined;
+
+  const hasMeaningfulAdditionalContent =
+    effectiveParagraphs.length > 1 ||
+    Boolean(
+      (effectiveParagraphs[0] && effectiveParagraphs[0] !== summary) ||
+        leaders ||
+        meetingSchedule ||
+        footerNote ||
+        secondaryImage ||
+        (values && values.length > 0),
+    );
+
   return {
     id: raw._id || raw.slug,
     slug: raw.slug,
     title: raw.title,
-    subtitle: raw.subtitle || fallback?.subtitle || undefined,
-    leaders: raw.leaders || fallback?.leaders || undefined,
-    summary: raw.summary || fallback?.summary || undefined,
+    subtitle,
+    leaders,
+    summary,
     paragraphs: effectiveParagraphs,
     values,
-    footerNote: raw.footerNote || fallback?.footerNote || undefined,
-    meetingSchedule: raw.meetingSchedule || undefined,
+    footerNote,
+    meetingSchedule,
     image,
     secondaryImage,
-    hasDetailPage: effectiveParagraphs.length > 0,
+    hasDetailPage: effectiveParagraphs.length > 0 && hasMeaningfulAdditionalContent,
   };
 }
 
@@ -534,6 +549,32 @@ export async function getMinistryBySlug(
   return fallback ?? null;
 }
 
+const DEV_DEMO_EVENT: ResolvedEvent = {
+  id: "dev-sample-event",
+  slug: "sample-event-demonstration",
+  title: "Sample Community Gathering (Demonstration Only)",
+  startDate: "Sample Date — Placeholder Only (Not Scheduled)",
+  location: "Sample Venue — Placeholder Location Only",
+  summary:
+    "Fictional sample listing shown only in local development so church leadership can preview how verified upcoming events will appear once published in Sanity CMS.",
+  details: [
+    "This placeholder entry is not an actual church announcement, date, or venue. Registration and ticketing are intentionally disabled in this demonstration preview.",
+    "In production builds, this demonstration event is excluded automatically and replaced with verified events published through Sanity Studio.",
+  ],
+  image: {
+    url: "/images/gallery/church-event-2.jpg",
+    alt: "Sample event demonstration preview image",
+  },
+  isDemoPreview: true,
+};
+
+export function getDevDemoEvent(): ResolvedEvent | null {
+  if (process.env.NODE_ENV !== "development") {
+    return null;
+  }
+  return DEV_DEMO_EVENT;
+}
+
 export async function getUpcomingEvents(): Promise<ResolvedEvent[]> {
   const raw = await sanityFetch<RawEvent[]>({
     query: UPCOMING_EVENTS_QUERY,
@@ -559,6 +600,21 @@ export async function getUpcomingEvents(): Promise<ResolvedEvent[]> {
       registrationUrl: e.registrationUrl || undefined,
       image: resolveSanityImage(e.featuredImage) || undefined,
     }));
+}
+
+export async function getEventBySlug(
+  slug: string,
+): Promise<ResolvedEvent | null> {
+  const events = await getUpcomingEvents();
+  const matched = events.find((event) => event.slug === slug);
+  if (matched) {
+    return matched;
+  }
+  const demo = getDevDemoEvent();
+  if (demo && demo.slug === slug) {
+    return demo;
+  }
+  return null;
 }
 
 export async function getSermons(): Promise<ResolvedSermon[]> {
