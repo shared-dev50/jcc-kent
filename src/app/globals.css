@@ -28,3 +28,29 @@
     color: var(--color-ink);
   }
 }
+
+@keyframes events-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.events-marquee-track {
+  animation: events-marquee 42s linear infinite;
+  will-change: transform;
+}
+
+.events-marquee-viewport:hover .events-marquee-track,
+.events-marquee-viewport:focus-within .events-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .events-marquee-track {
+    animation: none;
+    transform: none;
+  }
+}

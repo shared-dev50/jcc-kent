@@ -99,7 +99,9 @@ export async function POST(request: Request) {
   const confirmationMessage =
     parsed.data.kind === "prayer-request"
       ? "Thank you. Your prayer request has been sent to our team."
-      : "Thank you. Your Get Involved inquiry has been sent to our team.";
+      : parsed.data.kind === "newsletter"
+        ? "Thank you. Your email has been sent to join our subscribers list."
+        : "Thank you. Your Get Involved inquiry has been sent to our team.";
 
   return NextResponse.json(
     { ok: true, message: confirmationMessage },

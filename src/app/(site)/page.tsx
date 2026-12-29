@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
+import { EventsShowcase } from "@/components/events/EventsShowcase";
 import { HeroVideo } from "@/components/home/HeroVideo";
 import { Container } from "@/components/layout/Container";
 import { MinistriesCarousel } from "@/components/ministries/MinistriesCarousel";
 import { getHomePageData, getSiteSettings } from "@/lib/homepage-data";
-import { getAllMinistries } from "@/lib/site-content";
+import { getAllEvents, getAllMinistries } from "@/lib/site-content";
 
 export async function generateMetadata(): Promise<Metadata> {
   const home = await getHomePageData();
@@ -17,10 +18,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [home, settings, ministries] = await Promise.all([
+  const [home, settings, ministries, events] = await Promise.all([
     getHomePageData(),
     getSiteSettings(),
     getAllMinistries(),
+    getAllEvents(),
   ]);
 
   return (
@@ -108,6 +110,26 @@ export default async function HomePage() {
             </div>
           </div>
         </Container>
+      </section>
+
+      <section
+        id="events"
+        className="border-t border-stone-200/80 bg-[#f6f3ee] py-20 sm:py-28 lg:py-32"
+      >
+        <Container>
+          <div className="max-w-2xl space-y-4">
+            <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#8c6a3f]">
+              Gatherings
+            </p>
+            <h2 className="font-serif text-4xl font-normal leading-[1.12] tracking-tight text-stone-950 sm:text-5xl">
+              Our Events
+            </h2>
+          </div>
+        </Container>
+
+        <div className="mx-auto mt-12 w-full max-w-[92rem] px-1.5 sm:px-3 lg:px-7">
+          <EventsShowcase events={events} />
+        </div>
       </section>
 
       <section

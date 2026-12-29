@@ -56,14 +56,15 @@ export interface ResolvedEvent {
   id: string;
   slug: string;
   title: string;
-  startDate: string;
+  startDate?: string;
   endDate?: string;
   location?: string;
   summary?: string;
   details?: string[];
   registrationUrl?: string;
+  externalUrl?: string;
+  imagePosition?: string;
   image?: ImageAsset;
-  isDemoPreview?: boolean;
 }
 
 export interface ResolvedSermon {
@@ -543,30 +544,75 @@ export async function getMinistryBySlug(
   return fallback ?? null;
 }
 
-// Removable application fixture shown only when no live Sanity events are published.
-// Do not seed into Sanity; genuine published Sanity events always take precedence.
-const DEMO_EVENT_FIXTURE: ResolvedEvent = {
-  id: "demo-sample-event",
-  slug: "sample-event-demonstration",
-  title: "Sample Community Gathering (Demonstration Event)",
-  startDate: "Sample Date — Placeholder Only (Not Scheduled)",
-  location: "Sample Venue — Placeholder Location Only",
-  summary:
-    "Sample content — not a real church event. This fictional demonstration listing shows how verified upcoming events will appear once published in Sanity CMS.",
-  details: [
-    "SAMPLE CONTENT - NOT A REAL CHURCH EVENT. This removable demonstration fixture uses fictional placeholder details so church leadership can preview the event listing and detail experience.",
-    "No real event date, venue, registration, or ticketing is active here. Genuine events published in Sanity Studio display normally without interference from this demonstration fixture.",
-  ],
-  image: {
-    url: "/images/gallery/church-event-2.jpg",
-    alt: "Sample demonstration event preview image",
+const FALLBACK_EVENTS: ResolvedEvent[] = [
+  {
+    id: "hello-gorgeous",
+    slug: "hello-gorgeous",
+    title: "Hello Gorgeous",
+    summary:
+      "You were made to shine — join us for a day full of joy, beauty, and unforgettable moments.",
+    externalUrl: "https://jcckent.org/hellog/",
+    imagePosition: "object-[50%_15%]",
+    image: {
+      url: "/images/events/hello-gorgeous.jpg",
+      alt: "Hello Gorgeous gathering at Jubilee Covenant Ministries",
+    },
   },
-  isDemoPreview: true,
-};
-
-export function getDemoEventFixture(): ResolvedEvent {
-  return DEMO_EVENT_FIXTURE;
-}
+  {
+    id: "sounds-of-abundance",
+    slug: "sounds-of-abundance",
+    title: "Sounds of Abundance",
+    summary:
+      "Where music, intention, and energy align to unlock your fullest potential.",
+    imagePosition: "object-[40%_18%]",
+    image: {
+      url: "/images/events/sounds.jpeg",
+      alt: "Sounds of Abundance worship event at Jubilee Covenant Ministries",
+    },
+  },
+  {
+    id: "kidz-festival",
+    slug: "kidz-festival",
+    title: "Kidz Festival",
+    summary:
+      "Join us at the Kids Festival — a day full of fun, laughter, and adventure for the whole family!",
+    imagePosition: "object-[50%_20%]",
+    image: {
+      url: "/images/events/kidz.jpeg",
+      alt: "Kidz Festival at Jubilee Covenant Ministries",
+    },
+  },
+  {
+    id: "ladies-cruise",
+    slug: "ladies-cruise",
+    title: "Ladies Cruise",
+    imagePosition: "object-[45%_15%]",
+    image: {
+      url: "/images/events/ladies.jpeg",
+      alt: "Ladies Cruise gathering at Jubilee Covenant Ministries",
+    },
+  },
+  {
+    id: "mens-breakfast",
+    slug: "mens-breakfast",
+    title: "Men's Breakfast",
+    imagePosition: "object-[50%_15%]",
+    image: {
+      url: "/images/events/mens.jpeg",
+      alt: "Men's Breakfast at Jubilee Covenant Ministries",
+    },
+  },
+  {
+    id: "judah-praise",
+    slug: "judah-praise",
+    title: "Judah Praise",
+    imagePosition: "object-[45%_14%]",
+    image: {
+      url: "/images/events/judah.jpeg",
+      alt: "Judah Praise gathering at Jubilee Covenant Ministries",
+    },
+  },
+];
 
 export async function getUpcomingEvents(): Promise<ResolvedEvent[]> {
   const raw = await sanityFetch<RawEvent[]>({
@@ -582,31 +628,49 @@ export async function getUpcomingEvents(): Promise<ResolvedEvent[]> {
     .filter((e): e is RawEvent & { title: string; startDate: string } =>
       Boolean(e.title && e.startDate),
     )
-    .map((e, idx) => ({
-      id: e._id || `event-${idx}`,
-      slug: e.slug || `event-${idx}`,
-      title: e.title,
-      startDate: e.startDate,
-      endDate: e.endDate || undefined,
-      location: e.location || undefined,
-      summary: e.summary || undefined,
-      registrationUrl: e.registrationUrl || undefined,
-      image: resolveSanityImage(e.featuredImage) || undefined,
-    }));
+    .map((e, idx) => {
+      const fallbackMatch = FALLBACK_EVENTS.find(
+        (item) => item.slug === e.slug,
+      );
+      return {
+        id: e._id || fallbackMatch?.id || `event-${idx}`,
+        slug: e.slug || fallbackMatch?.slug || `event-${idx}`,
+        title: e.title,
+        startDate: e.startDate,
+        endDate: e.endDate || undefined,
+        location: e.location || undefined,
+        summary: e.summary || fallbackMatch?.summary || undefined,
+        registrationUrl: e.registrationUrl || undefined,
+        externalUrl: fallbackMatch?.externalUrl,
+        imagePosition: fallbackMatch?.imagePosition,
+        image: resolveSanityImage(e.featuredImage) || fallbackMatch?.image,
+      };
+    });
+}
+
+export async function getAllEvents(): Promise<ResolvedEvent[]> {
+  const liveEvents = await getUpcomingEvents();
+  if (liveEvents.length === 0) {
+    return FALLBACK_EVENTS;
+  }
+
+  const liveBySlug = new Map(liveEvents.map((event) => [event.slug, event]));
+  const mergedDefaults = FALLBACK_EVENTS.map(
+    (fallback) => liveBySlug.get(fallback.slug) ?? fallback,
+  );
+  const additionalLiveEvents = liveEvents.filter(
+    (event) => !FALLBACK_EVENTS.some((fallback) => fallback.slug === event.slug),
+  );
+
+  return [...mergedDefaults, ...additionalLiveEvents];
 }
 
 export async function getEventBySlug(
   slug: string,
 ): Promise<ResolvedEvent | null> {
-  const events = await getUpcomingEvents();
+  const events = await getAllEvents();
   const matched = events.find((event) => event.slug === slug);
-  if (matched) {
-    return matched;
-  }
-  if (slug === DEMO_EVENT_FIXTURE.slug) {
-    return DEMO_EVENT_FIXTURE;
-  }
-  return null;
+  return matched ?? null;
 }
 
 export async function getSermons(): Promise<ResolvedSermon[]> {

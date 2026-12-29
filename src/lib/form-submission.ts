@@ -1,6 +1,6 @@
 import { VERIFIED_GET_INVOLVED } from "@/lib/site-content";
 
-export type FormKind = "prayer-request" | "get-involved";
+export type FormKind = "prayer-request" | "get-involved" | "newsletter";
 
 export interface PrayerSubmissionPayload {
   kind: "prayer-request";
@@ -19,9 +19,15 @@ export interface GetInvolvedSubmissionPayload {
   message: string;
 }
 
+export interface NewsletterSubmissionPayload {
+  kind: "newsletter";
+  email: string;
+}
+
 export type ValidatedSubmission =
   | PrayerSubmissionPayload
-  | GetInvolvedSubmissionPayload;
+  | GetInvolvedSubmissionPayload
+  | NewsletterSubmissionPayload;
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CONTROL_CHARS_REGEX = /[\u0000-\u001F\u007F]/g;
@@ -170,6 +176,23 @@ export function parseAndValidateSubmission(
     };
   }
 
+  if (body.kind === "newsletter") {
+    const email = sanitizeHeaderText(body.email, 254).toLowerCase();
+
+    if (!email || !EMAIL_REGEX.test(email)) {
+      return { ok: false, error: "Please enter a valid email address." };
+    }
+
+    return {
+      ok: true,
+      isSpamBot: false,
+      data: {
+        kind: "newsletter",
+        email,
+      },
+    };
+  }
+
   return { ok: false, error: "Unsupported form type." };
 }
 
@@ -198,6 +221,24 @@ export function buildNotificationEmail(submission: ValidatedSubmission): {
         <p><strong>Email:</strong> ${escapeHtml(submission.email)}</p>
         <p><strong>Prayer Request:</strong></p>
         <p style="white-space: pre-wrap;">${escapeHtml(messageText)}</p>
+      </div>
+    `.trim();
+
+    return { subject, text, html, replyTo: submission.email };
+  }
+
+  if (submission.kind === "newsletter") {
+    const formName = "Newsletter Subscription";
+    const subject = `[JCC Kent] ${formName} — ${submission.email}`;
+    const text = [
+      `Form: ${formName}`,
+      `Subscriber Email: ${submission.email}`,
+    ].join("\n");
+
+    const html = `
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #161513; line-height: 1.6;">
+        <h2 style="margin: 0 0 16px;">${escapeHtml(formName)}</h2>
+        <p><strong>Subscriber Email:</strong> ${escapeHtml(submission.email)}</p>
       </div>
     `.trim();
 

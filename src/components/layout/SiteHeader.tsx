@@ -14,14 +14,22 @@ export interface HeaderMinistryLink {
   slug: string;
 }
 
+export interface HeaderEventLink {
+  title: string;
+  slug: string;
+  externalUrl?: string;
+}
+
 interface SiteHeaderProps {
   settings: ResolvedSiteSettings;
   ministries?: HeaderMinistryLink[];
+  events?: HeaderEventLink[];
 }
 
 interface DropdownLink {
   label: string;
   href: string;
+  external?: boolean;
 }
 
 interface NavItem {
@@ -45,9 +53,23 @@ const DEFAULT_HEADER_MINISTRIES: HeaderMinistryLink[] = [
   { title: "Couples Ministry", slug: "couples-ministry" },
 ];
 
+const DEFAULT_HEADER_EVENTS: HeaderEventLink[] = [
+  {
+    title: "Hello Gorgeous",
+    slug: "hello-gorgeous",
+    externalUrl: "https://jcckent.org/hellog/",
+  },
+  { title: "Sounds of Abundance", slug: "sounds-of-abundance" },
+  { title: "Kidz Festival", slug: "kidz-festival" },
+  { title: "Ladies Cruise", slug: "ladies-cruise" },
+  { title: "Men's Breakfast", slug: "mens-breakfast" },
+  { title: "Judah Praise", slug: "judah-praise" },
+];
+
 export function SiteHeader({
   settings,
   ministries = DEFAULT_HEADER_MINISTRIES,
+  events = DEFAULT_HEADER_EVENTS,
 }: SiteHeaderProps) {
   const pathname = usePathname();
   const isHome = pathname === "/";
@@ -80,7 +102,16 @@ export function SiteHeader({
         href: `/ministries/${m.slug}`,
       })),
     },
-    { id: "events", label: "Events", href: "/events" },
+    {
+      id: "events",
+      label: "Events",
+      href: "/events",
+      children: events.map((e) => ({
+        label: e.title,
+        href: e.externalUrl || `/events/${e.slug}`,
+        external: Boolean(e.externalUrl),
+      })),
+    },
     { id: "media", label: "Media", href: "/media" },
     {
       id: "give",
@@ -109,7 +140,9 @@ export function SiteHeader({
       return true;
     }
     if (item.children) {
-      return item.children.some((child) => isPathMatch(child.href));
+      return item.children.some(
+        (child) => !child.external && isPathMatch(child.href),
+      );
     }
     return false;
   };
@@ -151,29 +184,31 @@ export function SiteHeader({
 
   const isOverlayMode = isHome && !isPastHero && !menuOpen;
   const isSolidBlackScrolled = isHome && isPastHero && !menuOpen;
-  const isLightSolidHeader = !isHome || menuOpen;
+  const isInnerPage = !isHome;
+  const isLightHomeMenuBar = isHome && menuOpen;
+  const isLightForeground = !isLightHomeMenuBar;
 
-  const headerSurfaceClass = isLightSolidHeader
+  const headerSurfaceClass = isLightHomeMenuBar
     ? "border-stone-200 bg-white"
-    : isSolidBlackScrolled
+    : isInnerPage || isSolidBlackScrolled
       ? "border-stone-800 bg-black"
       : hasScrolled
         ? "border-white/15 bg-stone-950/55 backdrop-blur-md"
         : "border-transparent bg-transparent";
 
-  const focusOutlineClass = isLightSolidHeader
-    ? "focus-visible:outline-black"
-    : "focus-visible:outline-white";
+  const focusOutlineClass = isLightForeground
+    ? "focus-visible:outline-white"
+    : "focus-visible:outline-black";
 
   const getDesktopLinkClass = (active: boolean) =>
     `relative inline-flex items-center px-2.5 py-1.5 text-xs font-medium uppercase tracking-[0.14em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${focusOutlineClass} ${
-      isLightSolidHeader
+      isLightForeground
         ? active
-          ? "text-black hover:bg-[#8c6a3f] hover:text-white after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-[1.5px] after:bg-[#8c6a3f] hover:after:bg-transparent"
-          : "text-black hover:bg-[#8c6a3f] hover:text-white"
-        : active
           ? "text-white hover:bg-[#8c6a3f] hover:text-white after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-px after:bg-[#c7a77b] hover:after:bg-transparent"
           : "text-white hover:bg-[#8c6a3f] hover:text-white"
+        : active
+          ? "text-black hover:bg-[#8c6a3f] hover:text-white after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-[1.5px] after:bg-[#8c6a3f] hover:after:bg-transparent"
+          : "text-black hover:bg-[#8c6a3f] hover:text-white"
     }`;
 
   return (
@@ -198,7 +233,7 @@ export function SiteHeader({
             height={55}
             loading="eager"
             className={`h-11 w-auto object-contain transition-[filter] duration-300 sm:h-12 ${
-              !isLightSolidHeader ? "brightness-0 invert" : ""
+              isLightForeground ? "brightness-0 invert" : ""
             }`}
           />
         </Link>
@@ -263,9 +298,9 @@ export function SiteHeader({
                       )
                     }
                     className={`inline-flex h-6 w-6 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${focusOutlineClass} ${
-                      isLightSolidHeader
-                        ? "text-black hover:bg-[#8c6a3f] hover:text-white"
-                        : "text-white hover:bg-[#8c6a3f] hover:text-white"
+                      isLightForeground
+                        ? "text-white hover:bg-[#8c6a3f] hover:text-white"
+                        : "text-black hover:bg-[#8c6a3f] hover:text-white"
                     }`}
                   >
                     <svg
@@ -287,24 +322,53 @@ export function SiteHeader({
                       id={menuId}
                       className="absolute left-0 top-full z-50 pt-3"
                     >
-                      <ul className="min-w-56 border border-stone-200 bg-white py-2 shadow-lg">
+                      <ul
+                        className={`min-w-56 border py-2 shadow-lg ${
+                          isInnerPage
+                            ? "border-stone-800 bg-black"
+                            : "border-stone-200 bg-white"
+                        }`}
+                      >
                         {item.children.map((child) => {
                           const childExact =
-                            !child.href.includes("#") && pathname === child.href;
-                          return (
-                            <li key={child.href}>
-                              <Link
-                                href={child.href}
-                                aria-current={childExact ? "page" : undefined}
-                                onClick={() => setOpenDropdown(null)}
-                                className={`block px-4 py-2 text-xs font-medium tracking-[0.06em] transition-colors focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-black ${
+                            !child.external &&
+                            !child.href.includes("#") &&
+                            pathname === child.href;
+                          const childClass = `block px-4 py-2 text-xs font-medium tracking-[0.06em] transition-colors focus-visible:outline-2 focus-visible:outline-inset ${
+                            isInnerPage
+                              ? `focus-visible:outline-white ${
+                                  childExact
+                                    ? "border-l-2 border-[#c7a77b] bg-stone-900 text-white hover:bg-[#8c6a3f] hover:text-white"
+                                    : "text-stone-100 hover:bg-[#8c6a3f] hover:text-white"
+                                }`
+                              : `focus-visible:outline-black ${
                                   childExact
                                     ? "border-l-2 border-[#8c6a3f] bg-[#f4f0e9] text-black hover:bg-[#8c6a3f] hover:text-white"
                                     : "text-black hover:bg-[#8c6a3f] hover:text-white"
-                                }`}
-                              >
-                                {child.label}
-                              </Link>
+                                }`
+                          }`;
+                          return (
+                            <li key={child.href}>
+                              {child.external ? (
+                                <a
+                                  href={child.href}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={() => setOpenDropdown(null)}
+                                  className={childClass}
+                                >
+                                  {child.label}
+                                </a>
+                              ) : (
+                                <Link
+                                  href={child.href}
+                                  aria-current={childExact ? "page" : undefined}
+                                  onClick={() => setOpenDropdown(null)}
+                                  className={childClass}
+                                >
+                                  {child.label}
+                                </Link>
+                              )}
                             </li>
                           );
                         })}
@@ -332,7 +396,7 @@ export function SiteHeader({
             className={`ml-2 inline-flex items-center px-4 py-2 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 ${focusOutlineClass} ${
               isOverlayMode
                 ? "border border-white/75 bg-white/10 text-white hover:border-[#8c6a3f] hover:bg-[#8c6a3f] hover:text-white"
-                : isSolidBlackScrolled
+                : isInnerPage || isSolidBlackScrolled
                   ? "bg-white text-black hover:bg-[#8c6a3f] hover:text-white"
                   : "bg-black text-white hover:bg-[#8c6a3f] hover:text-white"
             }`}
@@ -344,7 +408,7 @@ export function SiteHeader({
         <button
           type="button"
           className={`inline-flex h-10 w-10 items-center justify-center border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 lg:hidden ${
-            !isLightSolidHeader
+            isLightForeground
               ? "border-white/40 text-white hover:border-[#8c6a3f] hover:bg-[#8c6a3f] hover:text-white focus-visible:outline-white"
               : "border-stone-300 text-black hover:border-[#8c6a3f] hover:bg-[#8c6a3f] hover:text-white focus-visible:outline-black"
           }`}
@@ -382,12 +446,18 @@ export function SiteHeader({
       {menuOpen ? (
         <div
           id="mobile-navigation"
-          className="max-h-[calc(100svh-5rem)] overflow-y-auto border-t border-stone-200 bg-white lg:hidden"
+          className={`max-h-[calc(100svh-5rem)] overflow-y-auto border-t lg:hidden ${
+            isInnerPage
+              ? "border-stone-800 bg-black"
+              : "border-stone-200 bg-white"
+          }`}
         >
           <Container className="py-5">
             <nav
               aria-label="Mobile navigation"
-              className="flex flex-col divide-y divide-stone-100"
+              className={`flex flex-col divide-y ${
+                isInnerPage ? "divide-stone-800" : "divide-stone-100"
+              }`}
             >
               {navItems.map((item) => {
                 const active = isItemActive(item);
@@ -398,7 +468,9 @@ export function SiteHeader({
                       href={item.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-3 text-sm font-medium uppercase tracking-[0.14em] text-black transition-colors hover:bg-[#8c6a3f] hover:text-white"
+                      className={`px-3 py-3 text-sm font-medium uppercase tracking-[0.14em] transition-colors hover:bg-[#8c6a3f] hover:text-white ${
+                        isInnerPage ? "text-white" : "text-black"
+                      }`}
                       onClick={() => setMenuOpen(false)}
                     >
                       {item.label}
@@ -411,10 +483,14 @@ export function SiteHeader({
                     <Link
                       href={item.href}
                       aria-current={isPathMatch(item.href) ? "page" : undefined}
-                      className={`block border-l-2 px-3 py-1.5 text-sm font-medium uppercase tracking-[0.14em] text-black transition-colors hover:bg-[#8c6a3f] hover:text-white ${
-                        active
-                          ? "border-[#8c6a3f] bg-[#f4f0e9]"
-                          : "border-transparent"
+                      className={`block border-l-2 px-3 py-1.5 text-sm font-medium uppercase tracking-[0.14em] transition-colors hover:bg-[#8c6a3f] hover:text-white ${
+                        isInnerPage
+                          ? active
+                            ? "border-[#c7a77b] bg-stone-900 text-white"
+                            : "border-transparent text-white"
+                          : active
+                            ? "border-[#8c6a3f] bg-[#f4f0e9] text-black"
+                            : "border-transparent text-black"
                       }`}
                       onClick={() => setMenuOpen(false)}
                     >
@@ -425,22 +501,40 @@ export function SiteHeader({
                       <ul className="mt-2 space-y-1 pl-6">
                         {item.children.map((child) => {
                           const childExact =
+                            !child.external &&
                             !child.href.includes("#") &&
                             pathname === child.href;
+                          const mobileChildClass = `block px-3 py-1.5 text-xs font-medium tracking-[0.06em] transition-colors hover:bg-[#8c6a3f] hover:text-white ${
+                            isInnerPage
+                              ? childExact
+                                ? "border-l-2 border-[#c7a77b] bg-stone-900 text-white"
+                                : "text-stone-200"
+                              : childExact
+                                ? "border-l-2 border-[#8c6a3f] bg-[#f4f0e9] text-black"
+                                : "text-black"
+                          }`;
                           return (
                             <li key={child.href}>
-                              <Link
-                                href={child.href}
-                                aria-current={childExact ? "page" : undefined}
-                                className={`block px-3 py-1.5 text-xs font-medium tracking-[0.06em] text-black transition-colors hover:bg-[#8c6a3f] hover:text-white ${
-                                  childExact
-                                    ? "border-l-2 border-[#8c6a3f] bg-[#f4f0e9]"
-                                    : ""
-                                }`}
-                                onClick={() => setMenuOpen(false)}
-                              >
-                                {child.label}
-                              </Link>
+                              {child.external ? (
+                                <a
+                                  href={child.href}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className={mobileChildClass}
+                                  onClick={() => setMenuOpen(false)}
+                                >
+                                  {child.label}
+                                </a>
+                              ) : (
+                                <Link
+                                  href={child.href}
+                                  aria-current={childExact ? "page" : undefined}
+                                  className={mobileChildClass}
+                                  onClick={() => setMenuOpen(false)}
+                                >
+                                  {child.label}
+                                </Link>
+                              )}
                             </li>
                           );
                         })}
@@ -454,7 +548,11 @@ export function SiteHeader({
                 <Link
                   href="/contact"
                   onClick={() => setMenuOpen(false)}
-                  className="inline-flex w-full items-center justify-center gap-2 bg-black px-6 py-3.5 text-xs font-medium uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#8c6a3f] hover:text-white"
+                  className={`inline-flex w-full items-center justify-center gap-2 px-6 py-3.5 text-xs font-medium uppercase tracking-[0.16em] transition-colors hover:bg-[#8c6a3f] hover:text-white ${
+                    isInnerPage
+                      ? "bg-white text-black"
+                      : "bg-black text-white"
+                  }`}
                 >
                   <span>Plan Your Visit</span>
                   <span aria-hidden="true">&rarr;</span>
