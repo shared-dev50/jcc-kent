@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { Container } from "@/components/layout/Container";
+import { getHomePageData } from "@/lib/homepage-data";
 import { getAboutPageData } from "@/lib/site-content";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,7 +15,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AboutPage() {
-  const data = await getAboutPageData();
+  const [data, home] = await Promise.all([
+    getAboutPageData(),
+    getHomePageData(),
+  ]);
 
   return (
     <>
@@ -71,32 +75,41 @@ export default async function AboutPage() {
         </Container>
       </section>
 
-      <section className="bg-white py-20 sm:py-28">
+      <section id="welcome" className="bg-white py-20 sm:py-28 lg:py-32">
         <Container>
-          <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
-            <div className="space-y-6 lg:col-span-7">
-              {data.introParagraphs.map((paragraph, index) => (
-                <p
-                  key={`intro-${index}`}
-                  className={
-                    index === 0
-                      ? "text-lg leading-[1.85] text-stone-800 sm:text-xl"
-                      : "text-base leading-[1.85] text-stone-700"
-                  }
-                >
-                  {paragraph}
-                </p>
-              ))}
+          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="space-y-6 lg:col-span-6">
+              <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#8c6a3f]">
+                Our Heartbeat
+              </p>
+              <h2 className="font-serif text-4xl font-normal leading-[1.12] tracking-tight text-stone-950 sm:text-5xl">
+                {home.welcome.heading}
+              </h2>
+              <div className="h-px w-14 bg-stone-300" aria-hidden="true" />
+              <div className="space-y-5">
+                {data.introParagraphs.map((paragraph, index) => (
+                  <p
+                    key={`intro-${index}`}
+                    className={
+                      index === 0
+                        ? "max-w-xl text-base leading-[1.85] text-stone-800 sm:text-lg"
+                        : "max-w-xl text-base leading-[1.85] text-stone-700"
+                    }
+                  >
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
             </div>
 
-            <div className="lg:col-span-5">
-              <div className="relative aspect-[4/5] w-full overflow-hidden bg-stone-100">
+            <div className="lg:col-span-6">
+              <div className="relative aspect-[4/5] w-full overflow-hidden bg-stone-100 sm:aspect-[5/4] lg:aspect-[4/5]">
                 <Image
-                  src={data.introImage.url}
-                  alt={data.introImage.alt}
+                  src={home.welcome.image.url}
+                  alt={home.welcome.image.alt}
                   fill
                   loading="eager"
-                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  sizes="(max-width: 1024px) 100vw, 48vw"
                   className="object-cover object-center"
                 />
               </div>

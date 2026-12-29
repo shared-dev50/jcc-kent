@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 
 import { EventsShowcase } from "@/components/events/EventsShowcase";
@@ -28,38 +27,6 @@ export default async function HomePage() {
   return (
     <>
       <HeroVideo slide={home.heroSlides[0]} />
-
-      <section id="welcome" className="bg-white py-20 sm:py-28 lg:py-32">
-        <Container>
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <div className="space-y-6 lg:col-span-6">
-              <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#8c6a3f]">
-                Our Heartbeat
-              </p>
-              <h2 className="font-serif text-4xl font-normal leading-[1.12] tracking-tight text-stone-950 sm:text-5xl">
-                {home.welcome.heading}
-              </h2>
-              <div className="h-px w-14 bg-stone-300" aria-hidden="true" />
-              <p className="max-w-xl text-base leading-[1.85] text-stone-700 sm:text-lg">
-                {home.welcome.body}
-              </p>
-            </div>
-
-            <div className="lg:col-span-6">
-              <div className="relative aspect-[4/5] w-full overflow-hidden bg-stone-100 sm:aspect-[5/4] lg:aspect-[4/5]">
-                <Image
-                  src={home.welcome.image.url}
-                  alt={home.welcome.image.alt}
-                  fill
-                  loading="lazy"
-                  sizes="(max-width: 1024px) 100vw, 48vw"
-                  className="object-cover object-center"
-                />
-              </div>
-            </div>
-          </div>
-        </Container>
-      </section>
 
       <section
         id="ministries"
