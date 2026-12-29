@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 
 import { Container } from "@/components/layout/Container";
 import { getHomePageData } from "@/lib/homepage-data";
@@ -222,24 +221,34 @@ export default async function AboutPage() {
         <Container>
           <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
             <div className="space-y-6 lg:col-span-5">
-              <div className="relative aspect-[4/5] w-full overflow-hidden bg-stone-200">
+              <div className="relative aspect-[3/2] w-full overflow-hidden bg-stone-200">
                 <Image
-                  src={data.pastorImage.url}
-                  alt={data.pastorImage.alt}
+                  src="/images/leadership/pastor1.jpeg"
+                  alt="Pastor Steve Ndegwa preaching at Jubilee Covenant Ministries"
                   fill
                   loading="lazy"
                   sizes="(max-width: 1024px) 100vw, 40vw"
-                  className="object-cover object-top"
+                  className="object-cover object-[50%_15%]"
                 />
               </div>
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-stone-200">
+              <div className="relative aspect-[3/2] w-full overflow-hidden bg-stone-200">
                 <Image
-                  src={data.pastorSecondaryImage.url}
-                  alt={data.pastorSecondaryImage.alt}
+                  src="/images/leadership/pastor2.jpeg"
+                  alt="Pastor Steve Ndegwa ministering during worship at Jubilee Covenant Ministries"
                   fill
                   loading="lazy"
                   sizes="(max-width: 1024px) 100vw, 40vw"
-                  className="object-cover object-top"
+                  className="object-cover object-[58%_10%]"
+                />
+              </div>
+              <div className="relative aspect-[3/2] w-full overflow-hidden bg-stone-200">
+                <Image
+                  src="/images/leadership/pastor3.jpeg"
+                  alt="Pastor Steve Ndegwa speaking at Jubilee Covenant Ministries"
+                  fill
+                  loading="lazy"
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  className="object-cover object-[46%_12%]"
                 />
               </div>
             </div>
@@ -256,22 +265,6 @@ export default async function AboutPage() {
                 {data.pastorParagraphs.map((paragraph, index) => (
                   <p key={`pastor-${index}`}>{paragraph}</p>
                 ))}
-              </div>
-
-              <div className="flex flex-wrap gap-4 pt-6">
-                <Link
-                  href="/ministries"
-                  className="inline-flex items-center gap-3 bg-stone-950 px-6 py-3 text-xs font-medium uppercase tracking-[0.16em] text-white transition-colors hover:bg-stone-800"
-                >
-                  <span>Explore Ministries</span>
-                  <span aria-hidden="true">&rarr;</span>
-                </Link>
-                <Link
-                  href="/get-involved"
-                  className="inline-flex items-center gap-3 border border-stone-300 px-6 py-3 text-xs font-medium uppercase tracking-[0.16em] text-stone-900 transition-colors hover:border-stone-900"
-                >
-                  <span>Get Involved</span>
-                </Link>
               </div>
             </div>
           </div>
