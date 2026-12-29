@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { Container } from "@/components/layout/Container";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { getAboutPageData } from "@/lib/site-content";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,31 +18,58 @@ export default async function AboutPage() {
 
   return (
     <>
-      <PageHeader
-        eyebrow="Who We Are"
-        title={data.introHeading}
-      >
-        <nav
-          aria-label="About page sections"
-          className="flex flex-wrap gap-x-6 gap-y-2 pt-3 text-xs font-medium uppercase tracking-[0.16em] text-stone-600"
-        >
-          <a href="#mission" className="transition-colors hover:text-stone-950">
-            Mission
-          </a>
-          <a href="#vision" className="transition-colors hover:text-stone-950">
-            Vision
-          </a>
-          <a
-            href="#statement-of-faith"
-            className="transition-colors hover:text-stone-950"
-          >
-            What We Believe
-          </a>
-          <a href="#pastor" className="transition-colors hover:text-stone-950">
-            Meet Our Pastor
-          </a>
-        </nav>
-      </PageHeader>
+      <section className="relative overflow-hidden border-b border-stone-800 bg-stone-950 py-20 [clip-path:inset(0)] sm:py-28 lg:py-32">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-x-0 top-20 z-0 h-[28rem] bg-cover bg-[35%_center] bg-no-repeat opacity-80 sm:h-[30rem] sm:bg-center motion-reduce:absolute motion-reduce:inset-0 motion-reduce:top-0 motion-reduce:h-full"
+          style={{
+            backgroundImage: "url('/images/hero/hero-church-family-3.jpg')",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-x-0 top-20 z-0 h-[28rem] bg-gradient-to-r from-stone-950/85 via-stone-950/65 to-stone-950/40 sm:h-[30rem] motion-reduce:absolute motion-reduce:inset-0 motion-reduce:top-0 motion-reduce:h-full"
+        />
+        <Container className="relative z-10">
+          <div className="max-w-3xl space-y-5">
+            <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#dfc092]">
+              Who We Are
+            </p>
+            <h1 className="font-serif text-4xl font-normal leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
+              {data.introHeading}
+            </h1>
+            <nav
+              aria-label="About page sections"
+              className="flex flex-wrap gap-x-6 gap-y-2 pt-3 text-xs font-medium uppercase tracking-[0.16em] text-stone-200"
+            >
+              <a
+                href="#mission"
+                className="transition-colors hover:text-[#dfc092] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              >
+                Mission
+              </a>
+              <a
+                href="#vision"
+                className="transition-colors hover:text-[#dfc092] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              >
+                Vision
+              </a>
+              <a
+                href="#statement-of-faith"
+                className="transition-colors hover:text-[#dfc092] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              >
+                What We Believe
+              </a>
+              <a
+                href="#pastor"
+                className="transition-colors hover:text-[#dfc092] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              >
+                Meet Our Pastor
+              </a>
+            </nav>
+          </div>
+        </Container>
+      </section>
 
       <section className="bg-white py-20 sm:py-28">
         <Container>
