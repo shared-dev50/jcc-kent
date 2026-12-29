@@ -38,6 +38,11 @@ const DEFAULT_HEADER_MINISTRIES: HeaderMinistryLink[] = [
   { title: "JCC Teens Ministry", slug: "jcc-teens-ministry" },
   { title: "Intercessory Ministry", slug: "intercessory-ministry" },
   { title: "Praise & Worship Ministry", slug: "praise-worship-ministry" },
+  { title: "Men’s Ministry", slug: "mens-ministry" },
+  { title: "Outreach Ministry", slug: "outreach-ministry" },
+  { title: "Hospitality", slug: "hospitality" },
+  { title: "Church Keepers", slug: "church-keepers" },
+  { title: "Couples Ministry", slug: "couples-ministry" },
 ];
 
 export function SiteHeader({
@@ -70,13 +75,10 @@ export function SiteHeader({
       id: "ministries",
       label: "Ministries",
       href: "/ministries",
-      children: [
-        { label: "All Ministries", href: "/ministries" },
-        ...ministries.map((m) => ({
-          label: m.title,
-          href: `/ministries/${m.slug}`,
-        })),
-      ],
+      children: ministries.map((m) => ({
+        label: m.title,
+        href: `/ministries/${m.slug}`,
+      })),
     },
     { id: "events", label: "Events", href: "/events" },
     { id: "media", label: "Media", href: "/media" },
@@ -148,26 +150,30 @@ export function SiteHeader({
   }, [menuOpen, openDropdown]);
 
   const isOverlayMode = isHome && !isPastHero && !menuOpen;
+  const isSolidBlackScrolled = isHome && isPastHero && !menuOpen;
+  const isLightSolidHeader = !isHome || menuOpen;
 
-  const headerSurfaceClass = !isOverlayMode
-    ? "border-stone-200/80 bg-white/95 backdrop-blur-md"
-    : hasScrolled
-      ? "border-white/15 bg-stone-950/55 backdrop-blur-md"
-      : "border-transparent bg-transparent";
+  const headerSurfaceClass = isLightSolidHeader
+    ? "border-stone-200 bg-white"
+    : isSolidBlackScrolled
+      ? "border-stone-800 bg-black"
+      : hasScrolled
+        ? "border-white/15 bg-stone-950/55 backdrop-blur-md"
+        : "border-transparent bg-transparent";
 
-  const focusOutlineClass = isOverlayMode
-    ? "focus-visible:outline-white"
-    : "focus-visible:outline-stone-900";
+  const focusOutlineClass = isLightSolidHeader
+    ? "focus-visible:outline-black"
+    : "focus-visible:outline-white";
 
   const getDesktopLinkClass = (active: boolean) =>
-    `relative inline-flex items-center py-1 text-xs font-medium uppercase tracking-[0.14em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 ${focusOutlineClass} ${
-      isOverlayMode
+    `relative inline-flex items-center px-2.5 py-1.5 text-xs font-medium uppercase tracking-[0.14em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${focusOutlineClass} ${
+      isLightSolidHeader
         ? active
-          ? "text-white after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:bg-[#c7a77b]"
-          : "text-white/85 hover:text-white"
+          ? "text-black hover:bg-[#8c6a3f] hover:text-white after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-[1.5px] after:bg-[#8c6a3f] hover:after:bg-transparent"
+          : "text-black hover:bg-[#8c6a3f] hover:text-white"
         : active
-          ? "text-stone-950 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-[1.5px] after:bg-[#8c6a3f]"
-          : "text-stone-600 hover:text-stone-950"
+          ? "text-white hover:bg-[#8c6a3f] hover:text-white after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-px after:bg-[#c7a77b] hover:after:bg-transparent"
+          : "text-white hover:bg-[#8c6a3f] hover:text-white"
     }`;
 
   return (
@@ -192,14 +198,14 @@ export function SiteHeader({
             height={55}
             loading="eager"
             className={`h-11 w-auto object-contain transition-[filter] duration-300 sm:h-12 ${
-              isOverlayMode ? "brightness-0 invert" : ""
+              !isLightSolidHeader ? "brightness-0 invert" : ""
             }`}
           />
         </Link>
 
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-5 lg:flex xl:gap-6"
+          className="hidden items-center gap-1.5 lg:flex xl:gap-2"
         >
           {navItems.map((item) => {
             const active = isItemActive(item);
@@ -225,7 +231,7 @@ export function SiteHeader({
               return (
                 <div
                   key={item.id}
-                  className="relative flex items-center gap-1"
+                  className="relative flex items-center"
                   onMouseEnter={() => setOpenDropdown(item.id)}
                   onMouseLeave={() =>
                     setOpenDropdown((prev) => (prev === item.id ? null : prev))
@@ -256,10 +262,10 @@ export function SiteHeader({
                         prev === item.id ? null : item.id,
                       )
                     }
-                    className={`inline-flex h-5 w-5 items-center justify-center rounded-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${focusOutlineClass} ${
-                      isOverlayMode
-                        ? "text-white/75 hover:text-white"
-                        : "text-stone-500 hover:text-stone-950"
+                    className={`inline-flex h-6 w-6 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${focusOutlineClass} ${
+                      isLightSolidHeader
+                        ? "text-black hover:bg-[#8c6a3f] hover:text-white"
+                        : "text-white hover:bg-[#8c6a3f] hover:text-white"
                     }`}
                   >
                     <svg
@@ -291,10 +297,10 @@ export function SiteHeader({
                                 href={child.href}
                                 aria-current={childExact ? "page" : undefined}
                                 onClick={() => setOpenDropdown(null)}
-                                className={`block px-4 py-2 text-xs font-medium tracking-[0.06em] transition-colors focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-stone-900 ${
+                                className={`block px-4 py-2 text-xs font-medium tracking-[0.06em] transition-colors focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-black ${
                                   childExact
-                                    ? "bg-[#faf8f5] text-[#8c6a3f]"
-                                    : "text-stone-700 hover:bg-stone-50 hover:text-stone-950"
+                                    ? "border-l-2 border-[#8c6a3f] bg-[#f4f0e9] text-black hover:bg-[#8c6a3f] hover:text-white"
+                                    : "text-black hover:bg-[#8c6a3f] hover:text-white"
                                 }`}
                               >
                                 {child.label}
@@ -325,8 +331,10 @@ export function SiteHeader({
             href="/contact"
             className={`ml-2 inline-flex items-center px-4 py-2 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 ${focusOutlineClass} ${
               isOverlayMode
-                ? "border border-white/75 bg-white/10 text-white hover:bg-white hover:text-stone-950"
-                : "bg-stone-950 text-white hover:bg-stone-800"
+                ? "border border-white/75 bg-white/10 text-white hover:border-[#8c6a3f] hover:bg-[#8c6a3f] hover:text-white"
+                : isSolidBlackScrolled
+                  ? "bg-white text-black hover:bg-[#8c6a3f] hover:text-white"
+                  : "bg-black text-white hover:bg-[#8c6a3f] hover:text-white"
             }`}
           >
             Plan Your Visit
@@ -336,9 +344,9 @@ export function SiteHeader({
         <button
           type="button"
           className={`inline-flex h-10 w-10 items-center justify-center border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 lg:hidden ${
-            isOverlayMode
-              ? "border-white/40 text-white hover:border-white hover:bg-white/10 focus-visible:outline-white"
-              : "border-stone-300 text-stone-800 hover:border-stone-900 hover:text-stone-950 focus-visible:outline-stone-900"
+            !isLightSolidHeader
+              ? "border-white/40 text-white hover:border-[#8c6a3f] hover:bg-[#8c6a3f] hover:text-white focus-visible:outline-white"
+              : "border-stone-300 text-black hover:border-[#8c6a3f] hover:bg-[#8c6a3f] hover:text-white focus-visible:outline-black"
           }`}
           aria-expanded={menuOpen}
           aria-controls="mobile-navigation"
@@ -390,7 +398,7 @@ export function SiteHeader({
                       href={item.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="py-3.5 text-sm font-medium uppercase tracking-[0.14em] text-stone-800 transition-colors hover:text-stone-950"
+                      className="px-3 py-3 text-sm font-medium uppercase tracking-[0.14em] text-black transition-colors hover:bg-[#8c6a3f] hover:text-white"
                       onClick={() => setMenuOpen(false)}
                     >
                       {item.label}
@@ -403,10 +411,10 @@ export function SiteHeader({
                     <Link
                       href={item.href}
                       aria-current={isPathMatch(item.href) ? "page" : undefined}
-                      className={`block border-l-2 py-0.5 pl-3 text-sm font-medium uppercase tracking-[0.14em] transition-colors ${
+                      className={`block border-l-2 px-3 py-1.5 text-sm font-medium uppercase tracking-[0.14em] text-black transition-colors hover:bg-[#8c6a3f] hover:text-white ${
                         active
-                          ? "border-[#8c6a3f] text-stone-950"
-                          : "border-transparent text-stone-700 hover:text-stone-950"
+                          ? "border-[#8c6a3f] bg-[#f4f0e9]"
+                          : "border-transparent"
                       }`}
                       onClick={() => setMenuOpen(false)}
                     >
@@ -424,10 +432,10 @@ export function SiteHeader({
                               <Link
                                 href={child.href}
                                 aria-current={childExact ? "page" : undefined}
-                                className={`block py-1.5 text-xs font-medium tracking-[0.06em] transition-colors ${
+                                className={`block px-3 py-1.5 text-xs font-medium tracking-[0.06em] text-black transition-colors hover:bg-[#8c6a3f] hover:text-white ${
                                   childExact
-                                    ? "text-[#8c6a3f]"
-                                    : "text-stone-600 hover:text-stone-950"
+                                    ? "border-l-2 border-[#8c6a3f] bg-[#f4f0e9]"
+                                    : ""
                                 }`}
                                 onClick={() => setMenuOpen(false)}
                               >
@@ -446,7 +454,7 @@ export function SiteHeader({
                 <Link
                   href="/contact"
                   onClick={() => setMenuOpen(false)}
-                  className="inline-flex w-full items-center justify-center gap-2 bg-stone-950 px-6 py-3.5 text-xs font-medium uppercase tracking-[0.16em] text-white transition-colors hover:bg-stone-800"
+                  className="inline-flex w-full items-center justify-center gap-2 bg-black px-6 py-3.5 text-xs font-medium uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#8c6a3f] hover:text-white"
                 >
                   <span>Plan Your Visit</span>
                   <span aria-hidden="true">&rarr;</span>

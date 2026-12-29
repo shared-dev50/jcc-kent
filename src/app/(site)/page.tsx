@@ -4,7 +4,9 @@ import Link from "next/link";
 
 import { HeroVideo } from "@/components/home/HeroVideo";
 import { Container } from "@/components/layout/Container";
+import { MinistriesCarousel } from "@/components/ministries/MinistriesCarousel";
 import { getHomePageData, getSiteSettings } from "@/lib/homepage-data";
+import { getAllMinistries } from "@/lib/site-content";
 
 export async function generateMetadata(): Promise<Metadata> {
   const home = await getHomePageData();
@@ -15,13 +17,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [home, settings] = await Promise.all([
+  const [home, settings, ministries] = await Promise.all([
     getHomePageData(),
     getSiteSettings(),
+    getAllMinistries(),
   ]);
-
-  const detailedMinistries = home.ministries.filter((m) => Boolean(m.summary));
-  const titleOnlyMinistries = home.ministries.filter((m) => !m.summary);
 
   return (
     <>
@@ -73,74 +73,28 @@ export default async function HomePage() {
             </h2>
           </div>
 
-          {detailedMinistries.length > 0 ? (
-            <div className="mt-14 grid gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
-              {detailedMinistries.map((ministry) => (
-                <article key={ministry.id} className="group flex flex-col">
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-stone-200">
-                    <Image
-                      src={ministry.image.url}
-                      alt={ministry.image.alt}
-                      fill
-                      loading="lazy"
-                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                    />
-                  </div>
-                  <h3 className="mt-6 font-serif text-2xl font-normal tracking-tight text-stone-950">
-                    {ministry.title}
-                  </h3>
-                  <p className="mt-3 text-sm leading-[1.75] text-stone-700">
-                    {ministry.summary}
-                  </p>
-                </article>
-              ))}
-            </div>
-          ) : null}
-
-          {titleOnlyMinistries.length > 0 ? (
-            <div className="mt-16 border-t border-stone-300/70 pt-14">
-              <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-                {titleOnlyMinistries.map((ministry) => (
-                  <article key={ministry.id} className="group flex flex-col">
-                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-stone-200">
-                      <Image
-                        src={ministry.image.url}
-                        alt={ministry.image.alt}
-                        fill
-                        loading="lazy"
-                        sizes="(max-width: 639px) 100vw, (max-width: 767px) 50vw, (max-width: 1023px) 33vw, 20vw"
-                        className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                      />
-                    </div>
-                    <h3 className="mt-4 font-serif text-xl font-normal tracking-tight text-stone-950">
-                      {ministry.title}
-                    </h3>
-                  </article>
-                ))}
-              </div>
-            </div>
-          ) : null}
+          <div className="mt-12">
+            <MinistriesCarousel ministries={ministries} headingLevel="h3" />
+          </div>
         </Container>
       </section>
 
-      <section id="pastor" className="bg-white py-20 sm:py-28 lg:py-32">
-        <Container>
+      <section
+        id="pastor"
+        className="relative flex min-h-[38rem] items-end overflow-hidden bg-white pb-16 pt-64 sm:pb-24 sm:pt-72 lg:min-h-[48rem] lg:items-center lg:py-32"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-cover bg-[12%_top] bg-no-repeat lg:bg-left-top"
+          style={{ backgroundImage: "url('/images/leadership/steve1.jpg')" }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,transparent_0%,transparent_20%,rgba(255,255,255,0.82)_33%,rgba(255,255,255,0.92)_56%,rgba(255,255,255,0.95)_100%)] lg:bg-[linear-gradient(to_right,transparent_0%,transparent_34%,rgba(255,255,255,0.76)_50%,rgba(255,255,255,0.90)_72%,rgba(255,255,255,0.92)_100%)]"
+        />
+        <Container className="relative z-10">
           <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:col-span-5">
-              <div className="relative aspect-[4/5] w-full overflow-hidden bg-stone-100">
-                <Image
-                  src={home.pastorWelcome.image.url}
-                  alt={home.pastorWelcome.image.alt}
-                  fill
-                  loading="lazy"
-                  sizes="(max-width: 1024px) 100vw, 40vw"
-                  className="object-cover object-top"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-6 lg:col-span-7">
+            <div className="max-w-xl space-y-6 lg:col-span-7 lg:col-start-6 lg:ml-auto">
               <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#8c6a3f]">
                 From the Lead Pastor
               </p>
@@ -163,15 +117,12 @@ export default async function HomePage() {
       >
         <Container>
           <div className="grid divide-y divide-stone-200 lg:grid-cols-3 lg:divide-x lg:divide-y-0">
-            {home.featurePanels.map((panel, index) => (
+            {home.featurePanels.map((panel) => (
               <div
                 key={panel.id}
                 className="flex flex-col justify-between py-8 first:pt-0 last:pb-0 lg:px-10 lg:py-4 lg:first:pl-0 lg:last:pr-0"
               >
                 <div className="space-y-4">
-                  <p className="font-mono text-xs tracking-[0.18em] text-[#8c6a3f]">
-                    {String(index + 1).padStart(2, "0")}
-                  </p>
                   <h2 className="font-serif text-3xl font-normal tracking-tight text-stone-950">
                     {panel.title}
                   </h2>

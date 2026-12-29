@@ -291,10 +291,7 @@ function buildSeedDocuments() {
     logo: imageRefPlaceholder("logo"),
     footerBlurb:
       "Join us in faith and community. Discover our services, events and resources. Together we grow in love, hope and purpose. Connect with us today.",
-    addresses: [
-      "827 Central Ave N, Kent WA 98032",
-      "835 Central Ave N, Kent WA 98032",
-    ],
+    addresses: ["827 Central Ave N, Kent WA 98032"],
     email: "info@jcckent.org",
     seoDescription:
       "Welcome to Jubilee Covenant Ministries in Kent, Washington. We love God, and we love people. Join us every Sunday.",

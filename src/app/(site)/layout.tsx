@@ -11,9 +11,10 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
     getAllMinistries(),
   ]);
 
-  const headerMinistries = ministries
-    .filter((m) => m.hasDetailPage)
-    .map((m) => ({ title: m.title, slug: m.slug }));
+  const headerMinistries = ministries.map((m) => ({
+    title: m.title,
+    slug: m.slug,
+  }));
 
   return (
     <div className="flex min-h-screen flex-col">

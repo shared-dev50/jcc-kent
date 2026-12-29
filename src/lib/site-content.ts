@@ -536,16 +536,10 @@ export async function getMinistryBySlug(
   });
 
   if (raw) {
-    const mapped = mapSanityMinistry(raw);
-    if (mapped && mapped.hasDetailPage) {
-      return mapped;
-    }
-    return null;
+    return mapSanityMinistry(raw);
   }
 
-  const fallback = FALLBACK_MINISTRIES.find(
-    (item) => item.slug === slug && item.hasDetailPage,
-  );
+  const fallback = FALLBACK_MINISTRIES.find((item) => item.slug === slug);
   return fallback ?? null;
 }
 

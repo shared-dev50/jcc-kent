@@ -12,6 +12,16 @@ interface SiteFooterProps {
 export function SiteFooter({ settings }: SiteFooterProps) {
   const currentYear = new Date().getFullYear();
 
+  const filteredAddresses = Array.from(
+    new Set(
+      settings.addresses.filter(
+        (address) => !/835\s+Central\s+Ave\s+N/i.test(address),
+      ),
+    ),
+  );
+  const primaryAddress =
+    filteredAddresses[0] || "827 Central Ave N, Kent, WA 98032";
+
   const footerLinks = [
     { label: "Home", href: "/" },
     { label: "About", href: "/about" },
@@ -28,7 +38,7 @@ export function SiteFooter({ settings }: SiteFooterProps) {
     <footer className="border-t border-stone-800 bg-[#141311] text-stone-300">
       <Container className="py-16 lg:py-20">
         <div className="grid gap-12 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-5">
+          <div className="space-y-4 lg:col-span-5">
             <Link
               href="/"
               className="inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
@@ -43,27 +53,15 @@ export function SiteFooter({ settings }: SiteFooterProps) {
               />
             </Link>
 
-            <div className="space-y-1.5">
-              <p className="font-serif text-xl font-normal tracking-tight text-white">
-                {settings.churchName}
-              </p>
-              <p className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                Kent, Washington &middot; Sundays
-              </p>
-            </div>
+            <p className="font-serif text-xl font-normal tracking-tight text-white">
+              {settings.churchName}
+            </p>
 
-            <div className="border-t border-stone-800/80 pt-5">
-              <p className="text-xs uppercase tracking-[0.16em] text-stone-500">
-                Need Prayer?
+            {settings.footerBlurb ? (
+              <p className="max-w-md text-sm leading-relaxed text-stone-400">
+                {settings.footerBlurb}
               </p>
-              <Link
-                href="/prayer"
-                className="mt-2 inline-flex items-center gap-2 text-sm text-stone-200 underline decoration-stone-600 underline-offset-4 transition-colors hover:text-white hover:decoration-white"
-              >
-                <span>Submit a Prayer Request</span>
-                <span aria-hidden="true">&rarr;</span>
-              </Link>
-            </div>
+            ) : null}
           </div>
 
           <div className="lg:col-span-3">
@@ -100,12 +98,10 @@ export function SiteFooter({ settings }: SiteFooterProps) {
 
           <div className="space-y-4 lg:col-span-4">
             <h2 className="text-xs font-medium uppercase tracking-[0.18em] text-stone-500">
-              Locations &amp; Contact
+              Location &amp; Contact
             </h2>
             <address className="space-y-2 not-italic text-sm leading-relaxed text-stone-300">
-              {settings.addresses.map((address) => (
-                <p key={address}>{address}</p>
-              ))}
+              <p>{primaryAddress}</p>
               {settings.email ? (
                 <p className="pt-1">
                   <a
@@ -119,7 +115,7 @@ export function SiteFooter({ settings }: SiteFooterProps) {
             </address>
 
             {settings.socialLinks.length > 0 ? (
-              <div className="flex flex-wrap gap-4 pt-2 text-xs uppercase tracking-[0.14em] text-stone-400">
+              <div className="flex flex-wrap gap-4 pt-1 text-xs uppercase tracking-[0.14em] text-stone-400">
                 {settings.socialLinks.map((social) => (
                   <a
                     key={social.platform}
@@ -133,14 +129,23 @@ export function SiteFooter({ settings }: SiteFooterProps) {
                 ))}
               </div>
             ) : null}
+
+            <div className="border-t border-stone-800/80 pt-4">
+              <Link
+                href="/prayer"
+                className="inline-flex items-center gap-2 text-sm text-stone-200 underline decoration-stone-600 underline-offset-4 transition-colors hover:text-white hover:decoration-white"
+              >
+                <span>Submit a Prayer Request</span>
+                <span aria-hidden="true">&rarr;</span>
+              </Link>
+            </div>
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col gap-2 border-t border-stone-800/80 pt-8 text-xs text-stone-500 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-14 border-t border-stone-800/80 pt-8 text-xs text-stone-500">
           <p>
             &copy; {currentYear} {settings.churchName}. All rights reserved.
           </p>
-          <p>Kent, Washington</p>
         </div>
       </Container>
     </footer>

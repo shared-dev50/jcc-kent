@@ -185,10 +185,7 @@ export const FALLBACK_SITE_SETTINGS: ResolvedSiteSettings = {
   },
   footerBlurb:
     "Join us in faith and community. Discover our services, events and resources. Together we grow in love, hope and purpose. Connect with us today.",
-  addresses: [
-    "827 Central Ave N, Kent WA 98032",
-    "835 Central Ave N, Kent WA 98032",
-  ],
+  addresses: ["827 Central Ave N, Kent WA 98032"],
   email: "info@jcckent.org",
   socialLinks: [],
 };
@@ -238,7 +235,7 @@ export const FALLBACK_HOME_PAGE: ResolvedHomePage = {
     heading: "Welcome to Jubilee Covenant Ministries!",
     body: "Welcome to Jubilee Covenant Ministries, where our heartbeat is simple: We love God, and we love people! Here, we celebrate a vibrant tapestry of diversity, uniting individuals from all races, ethnicities, and ages in our mission to create a true ‘Home For All.’",
     image: {
-      url: "/images/community/welcome-fellowship.jpg",
+      url: "/images/community/welcome.jpeg",
       alt: "Community fellowship at Jubilee Covenant Ministries",
     },
   },
@@ -389,12 +386,14 @@ export async function getSiteSettings(): Promise<ResolvedSiteSettings> {
   const resolvedLogo = resolveSanityImage(raw.logo);
   const filteredAddresses = (raw.addresses ?? [])
     .map((addr) => addr.trim())
-    .filter(Boolean);
+    .filter((addr) => Boolean(addr) && !/835\s+Central\s+Ave\s+N/i.test(addr));
+  const fallbackSingleAddress = raw.address?.trim();
   const addresses =
     filteredAddresses.length > 0
       ? filteredAddresses
-      : raw.address?.trim()
-        ? [raw.address.trim()]
+      : fallbackSingleAddress &&
+          !/835\s+Central\s+Ave\s+N/i.test(fallbackSingleAddress)
+        ? [fallbackSingleAddress]
         : FALLBACK_SITE_SETTINGS.addresses;
 
   const socialLinks = (raw.socialLinks ?? [])
