@@ -52,14 +52,14 @@ export default async function PrayerPage() {
             </div>
 
             <div className="space-y-6 lg:col-span-6">
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-stone-100">
+              <div className="relative aspect-square w-full overflow-hidden bg-stone-100">
                 <Image
                   src={VERIFIED_PRAYER_CONTENT.primaryImage.url}
                   alt={VERIFIED_PRAYER_CONTENT.primaryImage.alt}
                   fill
                   loading="eager"
                   sizes="(max-width: 1024px) 100vw, 48vw"
-                  className="object-cover object-center"
+                  className="object-cover object-top"
                 />
               </div>
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-stone-100">

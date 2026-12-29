@@ -270,6 +270,46 @@ export default async function AboutPage() {
           </div>
         </Container>
       </section>
+
+      <section
+        id="get-involved"
+        className="relative overflow-hidden border-t border-stone-800 bg-stone-950 py-24 [clip-path:inset(0)] sm:py-32 lg:py-36"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-cover bg-[52%_20%] bg-no-repeat lg:fixed lg:inset-x-0 lg:bottom-0 lg:top-20 lg:bg-[50%_22%] motion-reduce:lg:absolute motion-reduce:lg:inset-0 motion-reduce:lg:top-0"
+          style={{ backgroundImage: "url('/images/community/get-involved.jpg')" }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(12,10,9,0.72)_0%,rgba(12,10,9,0.56)_55%,rgba(12,10,9,0.40)_100%)] lg:fixed lg:inset-x-0 lg:bottom-0 lg:top-20 motion-reduce:lg:absolute motion-reduce:lg:inset-0 motion-reduce:lg:top-0"
+        />
+        <Container className="relative z-10">
+          <div className="mx-auto flex max-w-2xl flex-col items-center space-y-6 text-center">
+            <h2 className="font-serif text-4xl font-normal leading-[1.12] tracking-tight text-white sm:text-5xl">
+              Get Involved
+            </h2>
+            <div className="h-px w-14 bg-[#dfc092]/70" aria-hidden="true" />
+            <p className="text-base leading-[1.85] text-stone-100 sm:text-lg">
+              To foster connection and growth, we host exciting home fellowships
+              at various locations every week from 7 PM to 8:30 PM. Join us in
+              one of the following areas: Kent, Renton, Federal Way,
+              Fife-Tacoma, Auburn, Puyallup A &amp; B Areas and Snohomish
+            </p>
+            <div className="pt-2">
+              <a
+                href="https://jcckent.org/get-involved/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-3 bg-white px-7 py-3.5 text-xs font-medium uppercase tracking-[0.16em] text-stone-950 transition-colors hover:bg-[#8c6a3f] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              >
+                <span>GET INVOLVED TODAY</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
+          </div>
+        </Container>
+      </section>
     </>
   );
 }
