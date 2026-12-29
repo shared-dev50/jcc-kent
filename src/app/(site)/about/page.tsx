@@ -153,19 +153,22 @@ export default async function AboutPage() {
               <p className="text-base leading-[1.85] text-stone-700">
                 {data.visionIntro}
               </p>
-              <ol className="divide-y divide-stone-300/70 border-y border-stone-300/70">
+              <ul className="divide-y divide-stone-300/70 border-y border-stone-300/70">
                 {data.visionPillars.map((pillar, index) => (
                   <li
                     key={`pillar-${index}`}
                     className="flex items-baseline gap-4 py-3.5 text-sm leading-relaxed text-stone-800 sm:text-base"
                   >
-                    <span className="font-mono text-xs text-[#8c6a3f]">
-                      {String(index + 1).padStart(2, "0")}
+                    <span
+                      aria-hidden="true"
+                      className="shrink-0 text-sm text-[#8c6a3f]"
+                    >
+                      ✓
                     </span>
                     <span>{pillar}</span>
                   </li>
                 ))}
-              </ol>
+              </ul>
             </div>
           </div>
         </Container>
@@ -191,21 +194,22 @@ export default async function AboutPage() {
             </div>
 
             <div className="lg:col-span-8">
-              <ol className="divide-y divide-stone-200 border-t border-stone-200">
+              <ul className="divide-y divide-stone-200 border-t border-stone-200">
                 {data.beliefs.map((statement, index) => (
                   <li
                     key={`belief-${index}`}
-                    className="flex items-baseline gap-5 py-5"
+                    className="flex items-start gap-5 py-5"
                   >
-                    <span className="shrink-0 font-mono text-xs text-[#8c6a3f]">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="mt-[0.65rem] h-1.5 w-1.5 shrink-0 rounded-full bg-[#8c6a3f]"
+                    />
                     <p className="text-sm leading-[1.85] text-stone-700 sm:text-base">
                       {statement}
                     </p>
                   </li>
                 ))}
-              </ol>
+              </ul>
             </div>
           </div>
         </Container>
