@@ -6,9 +6,27 @@ export const aboutPageType = defineType({
   type: "document",
   fields: [
     defineField({
+      name: "heroEyebrow",
+      title: "Opening Hero Eyebrow",
+      type: "string",
+    }),
+    defineField({
       name: "introHeading",
       title: "Introduction Heading",
       type: "string",
+    }),
+    defineField({
+      name: "heroImage",
+      title: "Opening Hero Background Image",
+      type: "image",
+      options: { hotspot: true },
+      fields: [
+        defineField({
+          name: "alt",
+          title: "Alternative Text",
+          type: "string",
+        }),
+      ],
     }),
     defineField({
       name: "introBody",
@@ -105,7 +123,7 @@ export const aboutPageType = defineType({
     }),
     defineField({
       name: "pastorSecondaryImage",
-      title: "Pastoral Leadership Photograph (Secondary)",
+      title: "Pastoral Leadership Photograph (Second)",
       type: "image",
       options: { hotspot: true },
       fields: [
@@ -113,6 +131,62 @@ export const aboutPageType = defineType({
           name: "alt",
           title: "Alternative Text",
           type: "string",
+        }),
+      ],
+    }),
+    defineField({
+      name: "pastorThirdImage",
+      title: "Pastoral Leadership Photograph (Third)",
+      type: "image",
+      options: { hotspot: true },
+      fields: [
+        defineField({
+          name: "alt",
+          title: "Alternative Text",
+          type: "string",
+        }),
+      ],
+    }),
+    defineField({
+      name: "getInvolvedSection",
+      title: "Get Involved Banner Section",
+      type: "object",
+      fields: [
+        defineField({
+          name: "heading",
+          title: "Heading",
+          type: "string",
+        }),
+        defineField({
+          name: "description",
+          title: "Description",
+          type: "text",
+          rows: 4,
+        }),
+        defineField({
+          name: "ctaLabel",
+          title: "Button Label",
+          type: "string",
+        }),
+        defineField({
+          name: "ctaUrl",
+          title: "Button URL",
+          type: "url",
+          validation: (rule) =>
+            rule.uri({ allowRelative: true, scheme: ["http", "https"] }),
+        }),
+        defineField({
+          name: "backgroundImage",
+          title: "Background Image",
+          type: "image",
+          options: { hotspot: true },
+          fields: [
+            defineField({
+              name: "alt",
+              title: "Alternative Text",
+              type: "string",
+            }),
+          ],
         }),
       ],
     }),

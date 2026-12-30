@@ -144,7 +144,9 @@ export const siteSettingsType = defineType({
               name: "url",
               title: "Profile URL",
               type: "url",
-              validation: (rule) => rule.required(),
+              description: "Use full https:// URL or # as a temporary placeholder.",
+              validation: (rule) =>
+                rule.uri({ allowRelative: true, scheme: ["http", "https"] }),
             }),
           ],
           preview: {

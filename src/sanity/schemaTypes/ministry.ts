@@ -129,6 +129,14 @@ export const ministryType = defineType({
       ],
     }),
     defineField({
+      name: "isVisible",
+      title: "Visible on Website",
+      type: "boolean",
+      description:
+        "Uncheck to hide this ministry from public listings without deleting it.",
+      initialValue: true,
+    }),
+    defineField({
       name: "displayOrder",
       title: "Display Order",
       type: "number",

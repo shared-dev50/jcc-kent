@@ -6,7 +6,7 @@ import { HeroVideo } from "@/components/home/HeroVideo";
 import { Container } from "@/components/layout/Container";
 import { MinistriesCarousel } from "@/components/ministries/MinistriesCarousel";
 import { getHomePageData, getSiteSettings } from "@/lib/homepage-data";
-import { getAllEvents, getAllMinistries } from "@/lib/site-content";
+import { getAllMinistries, getHomepageEvents } from "@/lib/site-content";
 
 export async function generateMetadata(): Promise<Metadata> {
   const home = await getHomePageData();
@@ -21,7 +21,7 @@ export default async function HomePage() {
     getHomePageData(),
     getSiteSettings(),
     getAllMinistries(),
-    getAllEvents(),
+    getHomepageEvents(),
   ]);
 
   return (

@@ -26,7 +26,7 @@ export default async function AboutPage() {
           aria-hidden="true"
           className="pointer-events-none fixed inset-x-0 top-20 z-0 h-[28rem] bg-cover bg-[35%_center] bg-no-repeat opacity-80 sm:h-[30rem] sm:bg-center motion-reduce:absolute motion-reduce:inset-0 motion-reduce:top-0 motion-reduce:h-full"
           style={{
-            backgroundImage: "url('/images/hero/hero-church-family-3.jpg')",
+            backgroundImage: `url('${data.heroImage.url}')`,
           }}
         />
         <div
@@ -36,7 +36,7 @@ export default async function AboutPage() {
         <Container className="relative z-10">
           <div className="max-w-3xl space-y-5">
             <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#dfc092]">
-              Who We Are
+              {data.heroEyebrow}
             </p>
             <h1 className="font-serif text-4xl font-normal leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
               {data.introHeading}
@@ -223,8 +223,8 @@ export default async function AboutPage() {
             <div className="space-y-6 lg:col-span-5">
               <div className="relative aspect-[3/2] w-full overflow-hidden bg-stone-200">
                 <Image
-                  src="/images/leadership/pastor1.jpeg"
-                  alt="Pastor Steve Ndegwa preaching at Jubilee Covenant Ministries"
+                  src={data.pastorImage.url}
+                  alt={data.pastorImage.alt}
                   fill
                   loading="lazy"
                   sizes="(max-width: 1024px) 100vw, 40vw"
@@ -233,8 +233,8 @@ export default async function AboutPage() {
               </div>
               <div className="relative aspect-[3/2] w-full overflow-hidden bg-stone-200">
                 <Image
-                  src="/images/leadership/pastor2.jpeg"
-                  alt="Pastor Steve Ndegwa ministering during worship at Jubilee Covenant Ministries"
+                  src={data.pastorSecondaryImage.url}
+                  alt={data.pastorSecondaryImage.alt}
                   fill
                   loading="lazy"
                   sizes="(max-width: 1024px) 100vw, 40vw"
@@ -243,8 +243,8 @@ export default async function AboutPage() {
               </div>
               <div className="relative aspect-[3/2] w-full overflow-hidden bg-stone-200">
                 <Image
-                  src="/images/leadership/pastor3.jpeg"
-                  alt="Pastor Steve Ndegwa speaking at Jubilee Covenant Ministries"
+                  src={data.pastorThirdImage.url}
+                  alt={data.pastorThirdImage.alt}
                   fill
                   loading="lazy"
                   sizes="(max-width: 1024px) 100vw, 40vw"
@@ -278,7 +278,9 @@ export default async function AboutPage() {
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-cover bg-[52%_20%] bg-no-repeat lg:fixed lg:inset-x-0 lg:bottom-0 lg:top-20 lg:bg-[50%_22%] motion-reduce:lg:absolute motion-reduce:lg:inset-0 motion-reduce:lg:top-0"
-          style={{ backgroundImage: "url('/images/community/get-involved.jpg')" }}
+          style={{
+            backgroundImage: `url('${data.getInvolvedSection.backgroundImage.url}')`,
+          }}
         />
         <div
           aria-hidden="true"
@@ -287,23 +289,20 @@ export default async function AboutPage() {
         <Container className="relative z-10">
           <div className="mx-auto flex max-w-2xl flex-col items-center space-y-6 text-center">
             <h2 className="font-serif text-4xl font-normal leading-[1.12] tracking-tight text-white sm:text-5xl">
-              Get Involved
+              {data.getInvolvedSection.heading}
             </h2>
             <div className="h-px w-14 bg-[#dfc092]/70" aria-hidden="true" />
             <p className="text-base leading-[1.85] text-stone-100 sm:text-lg">
-              To foster connection and growth, we host exciting home fellowships
-              at various locations every week from 7 PM to 8:30 PM. Join us in
-              one of the following areas: Kent, Renton, Federal Way,
-              Fife-Tacoma, Auburn, Puyallup A &amp; B Areas and Snohomish
+              {data.getInvolvedSection.description}
             </p>
             <div className="pt-2">
               <a
-                href="https://jcckent.org/get-involved/"
+                href={data.getInvolvedSection.ctaUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-3 bg-white px-7 py-3.5 text-xs font-medium uppercase tracking-[0.16em] text-stone-950 transition-colors hover:bg-[#8c6a3f] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
               >
-                <span>GET INVOLVED TODAY</span>
+                <span>{data.getInvolvedSection.ctaLabel}</span>
                 <span aria-hidden="true">&rarr;</span>
               </a>
             </div>

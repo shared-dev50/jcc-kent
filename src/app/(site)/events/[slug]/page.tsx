@@ -5,7 +5,11 @@ import { notFound, redirect } from "next/navigation";
 
 import { Container } from "@/components/layout/Container";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { getAllEvents, getEventBySlug } from "@/lib/site-content";
+import {
+  formatEventDateTime,
+  getAllEvents,
+  getEventBySlug,
+} from "@/lib/site-content";
 
 interface EventDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -44,13 +48,22 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
     redirect(event.externalUrl);
   }
 
+  const formattedDate = formatEventDateTime(event.startDate, event.endDate);
+  const hasMetadata = Boolean(formattedDate || event.location);
   const hasContent = Boolean(
-    event.summary || (event.details && event.details.length > 0),
+    hasMetadata ||
+      event.summary ||
+      event.registrationUrl ||
+      (event.details && event.details.length > 0),
   );
 
   return (
     <>
-      <PageHeader eyebrow="Gatherings" title={event.title}>
+      <PageHeader
+        eyebrow="Gatherings"
+        title={event.title}
+        lead={formattedDate ?? undefined}
+      >
         <div className="pt-2">
           <Link
             href="/events"
@@ -67,6 +80,31 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
           {hasContent ? (
             <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
               <div className="space-y-6 lg:col-span-6">
+                {hasMetadata ? (
+                  <dl className="divide-y divide-stone-200 border-y border-stone-200">
+                    {formattedDate ? (
+                      <div className="py-4">
+                        <dt className="text-xs font-medium uppercase tracking-[0.16em] text-[#8c6a3f]">
+                          Date &amp; Time
+                        </dt>
+                        <dd className="mt-1 text-base text-stone-900">
+                          {formattedDate}
+                        </dd>
+                      </div>
+                    ) : null}
+                    {event.location ? (
+                      <div className="py-4">
+                        <dt className="text-xs font-medium uppercase tracking-[0.16em] text-[#8c6a3f]">
+                          Location
+                        </dt>
+                        <dd className="mt-1 text-base text-stone-900">
+                          {event.location}
+                        </dd>
+                      </div>
+                    ) : null}
+                  </dl>
+                ) : null}
+
                 {event.summary ? (
                   <p className="text-lg leading-[1.85] text-stone-800 sm:text-xl">
                     {event.summary}
@@ -83,6 +121,17 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
                 ))}
 
                 <div className="flex flex-wrap items-center gap-4 pt-4">
+                  {event.registrationUrl ? (
+                    <a
+                      href={event.registrationUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-3 border border-stone-300 px-6 py-3 text-xs font-medium uppercase tracking-[0.16em] text-stone-900 transition-colors hover:border-stone-900"
+                    >
+                      <span>Registration &amp; Info</span>
+                      <span aria-hidden="true">&rarr;</span>
+                    </a>
+                  ) : null}
                   <Link
                     href="/contact"
                     className="inline-flex items-center gap-3 bg-stone-950 px-6 py-3 text-xs font-medium uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#8c6a3f]"

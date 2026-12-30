@@ -50,7 +50,10 @@ export const structure: StructureResolver = (S) =>
         .child(
           S.documentTypeList("event")
             .title("Events")
-            .defaultOrdering([{ field: "startDate", direction: "asc" }]),
+            .defaultOrdering([
+              { field: "displayOrder", direction: "asc" },
+              { field: "title", direction: "asc" },
+            ]),
         ),
       S.listItem()
         .title("Sermons & Media")

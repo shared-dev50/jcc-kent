@@ -9,6 +9,8 @@ import {
 import { sanityFetch } from "@/sanity/lib/client";
 import {
   ABOUT_PAGE_QUERY,
+  EVENTS_CATALOG_QUERY,
+  HOME_EVENTS_QUERY,
   MINISTRIES_QUERY,
   MINISTRY_BY_SLUG_QUERY,
   SERMONS_QUERY,
@@ -16,7 +18,9 @@ import {
 } from "@/sanity/lib/queries";
 
 export interface ResolvedAboutPage {
+  heroEyebrow: string;
   introHeading: string;
+  heroImage: ImageAsset;
   introParagraphs: string[];
   introImage: ImageAsset;
   missionHeading: string;
@@ -32,6 +36,14 @@ export interface ResolvedAboutPage {
   pastorParagraphs: string[];
   pastorImage: ImageAsset;
   pastorSecondaryImage: ImageAsset;
+  pastorThirdImage: ImageAsset;
+  getInvolvedSection: {
+    heading: string;
+    description: string;
+    ctaLabel: string;
+    ctaUrl: string;
+    backgroundImage: ImageAsset;
+  };
   seoTitle: string;
   seoDescription: string;
 }
@@ -63,6 +75,7 @@ export interface ResolvedEvent {
   details?: string[];
   registrationUrl?: string;
   externalUrl?: string;
+  isFeatured?: boolean;
   imagePosition?: string;
   image?: ImageAsset;
 }
@@ -82,7 +95,9 @@ export interface ResolvedSermon {
 }
 
 interface RawAboutPage {
+  heroEyebrow?: string;
   introHeading?: string;
+  heroImage?: SanityImageField;
   introBody?: SanityPortableTextBlock[];
   introImage?: SanityImageField;
   missionHeading?: string;
@@ -98,6 +113,14 @@ interface RawAboutPage {
   pastorBio?: SanityPortableTextBlock[];
   pastorImage?: SanityImageField;
   pastorSecondaryImage?: SanityImageField;
+  pastorThirdImage?: SanityImageField;
+  getInvolvedSection?: {
+    heading?: string;
+    description?: string;
+    ctaLabel?: string;
+    ctaUrl?: string;
+    backgroundImage?: SanityImageField;
+  };
   seoTitle?: string;
   seoDescription?: string;
 }
@@ -125,8 +148,21 @@ interface RawEvent {
   endDate?: string;
   location?: string;
   summary?: string;
+  description?: SanityPortableTextBlock[];
+  externalUrl?: string;
   registrationUrl?: string;
+  isFeatured?: boolean;
+  isVisible?: boolean;
   featuredImage?: SanityImageField;
+}
+
+interface RawEventsCatalog {
+  totalCount?: number;
+  events?: RawEvent[];
+}
+
+interface RawHomeEventsResult {
+  featuredEvents?: Array<RawEvent | null>;
 }
 
 interface RawSermon {
@@ -144,7 +180,12 @@ interface RawSermon {
 }
 
 export const FALLBACK_ABOUT_PAGE: ResolvedAboutPage = {
+  heroEyebrow: "Who We Are",
   introHeading: "Jubilee Covenant Ministries",
+  heroImage: {
+    url: "/images/hero/hero-church-family-3.jpg",
+    alt: "Congregation gathered in worship at Jubilee Covenant Ministries",
+  },
   introParagraphs: [
     "Welcome to Jubilee Covenant Ministries, where our heartbeat is simple: We love God, and we love people! Here, we celebrate a vibrant tapestry of diversity, uniting individuals from all races, ethnicities, and ages in our mission to create a true ‘Home For All.’ Our community is filled with warm, expressive individuals who believe in the transformative power of God’s Word, exuberant worship, and the strength of authentic connections.",
     "As a non-denominational family of believers, we come together from various backgrounds and nationalities, united by our profound mission: to love God and share the life-changing good news of His salvation with everyone. We warmly invite you to embark on this exciting journey of faith with us, where you’ll find unwavering support, heartfelt encouragement, and opportunities to make a meaningful difference in the lives of others.",
@@ -199,12 +240,27 @@ export const FALLBACK_ABOUT_PAGE: ResolvedAboutPage = {
     "As the lead pastor and president of Jubilee Covenant Ministries, Pastor Steve holds an impressive array of academic qualifications, including degrees in Biblical Studies, Cross Cultural Studies, and an associate degree in Theological Studies, all acquired in California, along with an associate degree in ministry leadership and executive management from Regent University. His ministry journey began at the tender age of 12, and he has served in various capacities before stepping into his role as senior pastor. With a heart overflowing with compassion and a passion for the Gospel, Pastor Steve Ndegwa continues to make a profound impact in the lives of many, inviting all to experience the boundless love and grace of Christ.",
   ],
   pastorImage: {
-    url: "/images/leadership/pastor-steve-ndegwa.jpg",
-    alt: "Pastor Steve Ndegwa, Lead Pastor of Jubilee Covenant Ministries",
+    url: "/images/leadership/pastor1.jpeg",
+    alt: "Pastor Steve Ndegwa preaching at Jubilee Covenant Ministries",
   },
   pastorSecondaryImage: {
-    url: "/images/leadership/pastor-steve-and-pst-shiku.jpg",
-    alt: "Pastor Steve Ndegwa and Pst. Dr. Shiku Ndegwa",
+    url: "/images/leadership/pastor2.jpeg",
+    alt: "Pastor Steve Ndegwa ministering during worship at Jubilee Covenant Ministries",
+  },
+  pastorThirdImage: {
+    url: "/images/leadership/pastor3.jpeg",
+    alt: "Pastor Steve Ndegwa speaking at Jubilee Covenant Ministries",
+  },
+  getInvolvedSection: {
+    heading: "Get Involved",
+    description:
+      "To foster connection and growth, we host exciting home fellowships at various locations every week from 7 PM to 8:30 PM. Join us in one of the following areas: Kent, Renton, Federal Way, Fife-Tacoma, Auburn, Puyallup A & B Areas and Snohomish",
+    ctaLabel: "GET INVOLVED TODAY",
+    ctaUrl: "https://jcckent.org/get-involved/",
+    backgroundImage: {
+      url: "/images/community/get-involved.jpg",
+      alt: "Home fellowship community at Jubilee Covenant Ministries",
+    },
   },
   seoTitle: "About Us",
   seoDescription:
@@ -402,10 +458,15 @@ export async function getAboutPageData(): Promise<ResolvedAboutPage> {
   const introParagraphs = blocksToParagraphs(raw.introBody);
   const missionParagraphs = blocksToParagraphs(raw.missionBody);
   const pastorParagraphs = blocksToParagraphs(raw.pastorBio);
+  const heroImage = resolveSanityImage(raw.heroImage);
   const introImage = resolveSanityImage(raw.introImage);
   const pastorImage = resolveSanityImage(raw.pastorImage);
   const pastorSecondaryImage = resolveSanityImage(
     raw.pastorSecondaryImage,
+  );
+  const pastorThirdImage = resolveSanityImage(raw.pastorThirdImage);
+  const getInvolvedBackgroundImage = resolveSanityImage(
+    raw.getInvolvedSection?.backgroundImage,
   );
   const visionPillars = (raw.visionPillars ?? [])
     .map((item) => item.trim())
@@ -415,7 +476,9 @@ export async function getAboutPageData(): Promise<ResolvedAboutPage> {
     .filter(Boolean);
 
   return {
+    heroEyebrow: raw.heroEyebrow || FALLBACK_ABOUT_PAGE.heroEyebrow,
     introHeading: raw.introHeading || FALLBACK_ABOUT_PAGE.introHeading,
+    heroImage: heroImage || FALLBACK_ABOUT_PAGE.heroImage,
     introParagraphs:
       introParagraphs.length > 0
         ? introParagraphs
@@ -446,6 +509,24 @@ export async function getAboutPageData(): Promise<ResolvedAboutPage> {
     pastorImage: pastorImage || FALLBACK_ABOUT_PAGE.pastorImage,
     pastorSecondaryImage:
       pastorSecondaryImage || FALLBACK_ABOUT_PAGE.pastorSecondaryImage,
+    pastorThirdImage: pastorThirdImage || FALLBACK_ABOUT_PAGE.pastorThirdImage,
+    getInvolvedSection: {
+      heading:
+        raw.getInvolvedSection?.heading ||
+        FALLBACK_ABOUT_PAGE.getInvolvedSection.heading,
+      description:
+        raw.getInvolvedSection?.description ||
+        FALLBACK_ABOUT_PAGE.getInvolvedSection.description,
+      ctaLabel:
+        raw.getInvolvedSection?.ctaLabel ||
+        FALLBACK_ABOUT_PAGE.getInvolvedSection.ctaLabel,
+      ctaUrl:
+        raw.getInvolvedSection?.ctaUrl ||
+        FALLBACK_ABOUT_PAGE.getInvolvedSection.ctaUrl,
+      backgroundImage:
+        getInvolvedBackgroundImage ||
+        FALLBACK_ABOUT_PAGE.getInvolvedSection.backgroundImage,
+    },
     seoTitle: raw.seoTitle || FALLBACK_ABOUT_PAGE.seoTitle,
     seoDescription: raw.seoDescription || FALLBACK_ABOUT_PAGE.seoDescription,
   };
@@ -614,6 +695,74 @@ const FALLBACK_EVENTS: ResolvedEvent[] = [
   },
 ];
 
+export function formatEventDateTime(
+  startDate?: string,
+  endDate?: string,
+): string | null {
+  if (!startDate) {
+    return null;
+  }
+  const start = new Date(startDate);
+  if (Number.isNaN(start.getTime())) {
+    return null;
+  }
+
+  const formatter = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Africa/Nairobi",
+    dateStyle: "long",
+    timeStyle: "short",
+  });
+
+  if (!endDate) {
+    return `${formatter.format(start)} EAT`;
+  }
+
+  const end = new Date(endDate);
+  if (Number.isNaN(end.getTime())) {
+    return `${formatter.format(start)} EAT`;
+  }
+
+  const sameDay =
+    start.toLocaleDateString("en-CA", { timeZone: "Africa/Nairobi" }) ===
+    end.toLocaleDateString("en-CA", { timeZone: "Africa/Nairobi" });
+
+  if (sameDay) {
+    const timeOnly = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Africa/Nairobi",
+      timeStyle: "short",
+    }).format(end);
+    return `${formatter.format(start)} – ${timeOnly} EAT`;
+  }
+
+  return `${formatter.format(start)} – ${formatter.format(end)} EAT`;
+}
+
+function mapSanityEvent(e: RawEvent, idx: number): ResolvedEvent | null {
+  if (!e._id || !e.title || e.isVisible === false) {
+    return null;
+  }
+  const fallbackMatch = e.slug
+    ? FALLBACK_EVENTS.find((item) => item.slug === e.slug)
+    : undefined;
+  const details = blocksToParagraphs(e.description);
+
+  return {
+    id: e._id || fallbackMatch?.id || `event-${idx}`,
+    slug: e.slug || fallbackMatch?.slug || `event-${idx}`,
+    title: e.title,
+    startDate: e.startDate || undefined,
+    endDate: e.endDate || undefined,
+    location: e.location || undefined,
+    summary: e.summary || undefined,
+    details: details.length > 0 ? details : undefined,
+    externalUrl: e.externalUrl || undefined,
+    registrationUrl: e.registrationUrl || undefined,
+    isFeatured: e.isFeatured ?? true,
+    imagePosition: fallbackMatch?.imagePosition,
+    image: resolveSanityImage(e.featuredImage) || fallbackMatch?.image,
+  };
+}
+
 export async function getUpcomingEvents(): Promise<ResolvedEvent[]> {
   const raw = await sanityFetch<RawEvent[]>({
     query: UPCOMING_EVENTS_QUERY,
@@ -625,44 +774,45 @@ export async function getUpcomingEvents(): Promise<ResolvedEvent[]> {
   }
 
   return raw
-    .filter((e): e is RawEvent & { title: string; startDate: string } =>
-      Boolean(e.title && e.startDate),
-    )
-    .map((e, idx) => {
-      const fallbackMatch = FALLBACK_EVENTS.find(
-        (item) => item.slug === e.slug,
-      );
-      return {
-        id: e._id || fallbackMatch?.id || `event-${idx}`,
-        slug: e.slug || fallbackMatch?.slug || `event-${idx}`,
-        title: e.title,
-        startDate: e.startDate,
-        endDate: e.endDate || undefined,
-        location: e.location || undefined,
-        summary: e.summary || fallbackMatch?.summary || undefined,
-        registrationUrl: e.registrationUrl || undefined,
-        externalUrl: fallbackMatch?.externalUrl,
-        imagePosition: fallbackMatch?.imagePosition,
-        image: resolveSanityImage(e.featuredImage) || fallbackMatch?.image,
-      };
-    });
+    .filter((e) => Boolean(e.title && e.startDate))
+    .map((e, idx) => mapSanityEvent(e, idx))
+    .filter((e): e is ResolvedEvent => e !== null);
 }
 
 export async function getAllEvents(): Promise<ResolvedEvent[]> {
-  const liveEvents = await getUpcomingEvents();
-  if (liveEvents.length === 0) {
+  const catalog = await sanityFetch<RawEventsCatalog>({
+    query: EVENTS_CATALOG_QUERY,
+    tags: ["event"],
+  });
+
+  if (!catalog || (catalog.totalCount ?? 0) === 0) {
     return FALLBACK_EVENTS;
   }
 
-  const liveBySlug = new Map(liveEvents.map((event) => [event.slug, event]));
-  const mergedDefaults = FALLBACK_EVENTS.map(
-    (fallback) => liveBySlug.get(fallback.slug) ?? fallback,
-  );
-  const additionalLiveEvents = liveEvents.filter(
-    (event) => !FALLBACK_EVENTS.some((fallback) => fallback.slug === event.slug),
-  );
+  return (catalog.events ?? [])
+    .map((e, idx) => mapSanityEvent(e, idx))
+    .filter((e): e is ResolvedEvent => e !== null);
+}
 
-  return [...mergedDefaults, ...additionalLiveEvents];
+export async function getHomepageEvents(): Promise<ResolvedEvent[]> {
+  const [homeResult, allEvents] = await Promise.all([
+    sanityFetch<RawHomeEventsResult>({
+      query: HOME_EVENTS_QUERY,
+      tags: ["homePage", "event"],
+    }),
+    getAllEvents(),
+  ]);
+
+  const curated = (homeResult?.featuredEvents ?? [])
+    .filter((item): item is RawEvent => item !== null)
+    .map((e, idx) => mapSanityEvent(e, idx))
+    .filter((e): e is ResolvedEvent => e !== null);
+
+  if (curated.length > 0) {
+    return curated;
+  }
+
+  return allEvents.filter((event) => event.isFeatured !== false);
 }
 
 export async function getEventBySlug(

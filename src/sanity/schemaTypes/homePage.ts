@@ -34,8 +34,15 @@ export const homePageType = defineType({
               rows: 2,
             }),
             defineField({
+              name: "videoUrl",
+              title: "Background Video Path or URL (Optional)",
+              type: "string",
+              description:
+                "Optional video asset path or URL for the full-screen homepage hero (defaults to /videos/video.mp4).",
+            }),
+            defineField({
               name: "image",
-              title: "Background Photograph",
+              title: "Background / Poster Image",
               type: "image",
               options: { hotspot: true },
               fields: [
@@ -80,8 +87,10 @@ export const homePageType = defineType({
     }),
     defineField({
       name: "welcomeSection",
-      title: "Welcome Section",
+      title: "Our Heartbeat / Welcome Section",
       type: "object",
+      description:
+        "Shared Welcome / Our Heartbeat heading and photograph used on the About Us page.",
       fields: [
         defineField({
           name: "heading",
@@ -117,6 +126,19 @@ export const homePageType = defineType({
         defineArrayMember({
           type: "reference",
           to: [{ type: "ministry" }],
+        }),
+      ],
+    }),
+    defineField({
+      name: "featuredEvents",
+      title: "Homepage Events Showcase",
+      type: "array",
+      description:
+        "Optional curated list of events for the homepage showcase. When empty, published events appear automatically.",
+      of: [
+        defineArrayMember({
+          type: "reference",
+          to: [{ type: "event" }],
         }),
       ],
     }),

@@ -31,6 +31,22 @@ export const HOME_PAGE_QUERY = defineQuery(`
       summary,
       featuredImage
     },
+    "featuredEvents": featuredEvents[]->{
+      _id,
+      title,
+      "slug": slug.current,
+      startDate,
+      endDate,
+      location,
+      summary,
+      description,
+      externalUrl,
+      registrationUrl,
+      featuredImage,
+      isFeatured,
+      isVisible,
+      displayOrder
+    },
     pastorWelcome,
     featurePanels,
     closingCta,
@@ -42,7 +58,9 @@ export const HOME_PAGE_QUERY = defineQuery(`
 
 export const ABOUT_PAGE_QUERY = defineQuery(`
   *[_type == "aboutPage" && _id == "aboutPage"][0]{
+    heroEyebrow,
     introHeading,
+    heroImage,
     introBody,
     introImage,
     missionHeading,
@@ -58,13 +76,16 @@ export const ABOUT_PAGE_QUERY = defineQuery(`
     pastorBio,
     pastorImage,
     pastorSecondaryImage,
+    pastorThirdImage,
+    getInvolvedSection,
     seoTitle,
     seoDescription
   }
 `);
 
 export const MINISTRIES_QUERY = defineQuery(`
-  *[_type == "ministry"] | order(displayOrder asc, title asc){
+  *[_type == "ministry" && (!defined(isVisible) || isVisible == true)]
+    | order(displayOrder asc, title asc){
     _id,
     title,
     "slug": slug.current,
@@ -81,7 +102,7 @@ export const MINISTRIES_QUERY = defineQuery(`
 `);
 
 export const MINISTRY_BY_SLUG_QUERY = defineQuery(`
-  *[_type == "ministry" && slug.current == $slug][0]{
+  *[_type == "ministry" && slug.current == $slug && (!defined(isVisible) || isVisible == true)][0]{
     _id,
     title,
     "slug": slug.current,
@@ -97,8 +118,53 @@ export const MINISTRY_BY_SLUG_QUERY = defineQuery(`
   }
 `);
 
-export const UPCOMING_EVENTS_QUERY = defineQuery(`
-  *[_type == "event" && startDate >= now()] | order(startDate asc){
+export const HOME_EVENTS_QUERY = defineQuery(`
+  *[_type == "homePage" && _id == "homePage"][0]{
+    "featuredEvents": featuredEvents[]->{
+      _id,
+      title,
+      "slug": slug.current,
+      startDate,
+      endDate,
+      location,
+      summary,
+      description,
+      externalUrl,
+      registrationUrl,
+      featuredImage,
+      isFeatured,
+      isVisible,
+      displayOrder
+    }
+  }
+`);
+
+export const EVENTS_CATALOG_QUERY = defineQuery(`
+  {
+    "totalCount": count(*[_type == "event"]),
+    "events": *[_type == "event" && (!defined(isVisible) || isVisible == true)]
+      | order(displayOrder asc, title asc){
+      _id,
+      title,
+      "slug": slug.current,
+      startDate,
+      endDate,
+      location,
+      summary,
+      description,
+      externalUrl,
+      registrationUrl,
+      featuredImage,
+      isFeatured,
+      isVisible,
+      displayOrder
+    }
+  }
+`);
+
+export const ALL_EVENTS_QUERY = defineQuery(`
+  *[_type == "event" && (!defined(isVisible) || isVisible == true)]
+    | order(displayOrder asc, title asc){
     _id,
     title,
     "slug": slug.current,
@@ -106,6 +172,28 @@ export const UPCOMING_EVENTS_QUERY = defineQuery(`
     endDate,
     location,
     summary,
+    description,
+    externalUrl,
+    registrationUrl,
+    featuredImage,
+    isFeatured,
+    isVisible,
+    displayOrder
+  }
+`);
+
+export const UPCOMING_EVENTS_QUERY = defineQuery(`
+  *[_type == "event" && startDate >= now() && (!defined(isVisible) || isVisible == true)]
+    | order(startDate asc){
+    _id,
+    title,
+    "slug": slug.current,
+    startDate,
+    endDate,
+    location,
+    summary,
+    description,
+    externalUrl,
     registrationUrl,
     featuredImage,
     isFeatured

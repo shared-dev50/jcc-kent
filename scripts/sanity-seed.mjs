@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 import { createClient } from "@sanity/client";
+import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 
 const ARGS = new Set(process.argv.slice(2));
 const IS_DRY_RUN = ARGS.has("--dry-run");
@@ -26,96 +29,132 @@ Required environment variables (not needed for --dry-run):
   process.exit(0);
 }
 
-const IMAGE_SOURCE_NAMESPACE = "jcckent-legacy";
+const IMAGE_SOURCE_NAMESPACE = "jcckent-local-verified";
 
 const IMAGE_MANIFEST = {
   logo: {
-    url: "https://jcckent.org/wp-content/uploads/2025/03/Logos.png",
+    file: "public/images/brand/jcc-logo.png",
     alt: "Jubilee Covenant Ministries",
   },
   hero1: {
-    url: "https://jcckent.org/wp-content/uploads/2025/05/Main-BG.jpg",
+    file: "public/images/hero/hero-worship-main.jpg",
     alt: "Congregation worshipping together at Jubilee Covenant Ministries",
   },
   hero2: {
-    url: "https://jcckent.org/wp-content/uploads/2025/05/JCC-1.jpg",
+    file: "public/images/hero/hero-sunday-worship-1.jpg",
     alt: "Sunday worship gathering at Jubilee Covenant Ministries",
   },
   hero3: {
-    url: "https://jcckent.org/wp-content/uploads/2025/05/JCC-2.jpg",
+    file: "public/images/hero/hero-praise-worship-2.jpg",
     alt: "Praise and worship at Jubilee Covenant Ministries",
   },
   hero4: {
-    url: "https://jcckent.org/wp-content/uploads/2025/05/JCC-3.jpg",
+    file: "public/images/hero/hero-church-family-3.jpg",
     alt: "Church family gathered in worship at Jubilee Covenant Ministries",
   },
   hero5: {
-    url: "https://jcckent.org/wp-content/uploads/2025/05/JCC-4.jpg",
+    file: "public/images/hero/hero-fellowship-4.jpg",
     alt: "Worship and fellowship at Jubilee Covenant Ministries",
   },
   hero6: {
-    url: "https://jcckent.org/wp-content/uploads/2025/05/JCC-5.jpg",
+    file: "public/images/hero/hero-community-worship-5.jpg",
     alt: "Community worship at Jubilee Covenant Ministries",
   },
   hero7: {
-    url: "https://jcckent.org/wp-content/uploads/2025/05/JCC-6.jpg",
+    file: "public/images/hero/hero-congregation-6.jpg",
     alt: "Jubilee Covenant Ministries congregation in Kent, Washington",
   },
-  fellowship: {
-    url: "https://jcckent.org/wp-content/uploads/2025/03/Picture-34.jpg",
+  welcome: {
+    file: "public/images/community/welcome.jpeg",
     alt: "Community fellowship at Jubilee Covenant Ministries",
   },
-  pastorSteve: {
-    url: "https://jcckent.org/wp-content/uploads/2025/03/Picture-2.jpg",
-    alt: "Pastor Steve Ndegwa, Lead Pastor of Jubilee Covenant Ministries",
+  getInvolved: {
+    file: "public/images/community/get-involved.jpg",
+    alt: "Home fellowship community at Jubilee Covenant Ministries",
   },
-  pastorsTogether: {
-    url: "https://jcckent.org/wp-content/uploads/2025/03/Pastors.jpg",
-    alt: "Pastor Steve Ndegwa and Pst. Dr. Shiku Ndegwa",
+  pastorDesk: {
+    file: "public/images/leadership/steve1.jpg",
+    alt: "Pastor Steve Ndegwa speaking at Jubilee Covenant Ministries",
+  },
+  pastor1: {
+    file: "public/images/leadership/pastor1.jpeg",
+    alt: "Pastor Steve Ndegwa preaching at Jubilee Covenant Ministries",
+  },
+  pastor2: {
+    file: "public/images/leadership/pastor2.jpeg",
+    alt: "Pastor Steve Ndegwa ministering during worship at Jubilee Covenant Ministries",
+  },
+  pastor3: {
+    file: "public/images/leadership/pastor3.jpeg",
+    alt: "Pastor Steve Ndegwa speaking at Jubilee Covenant Ministries",
   },
   women: {
-    url: "https://jcckent.org/wp-content/uploads/2024/09/Women.jpg",
+    file: "public/images/ministries/womens-ministry.jpg",
     alt: "Women’s Ministry at Jubilee Covenant Ministries",
   },
   kidzPrimary: {
-    url: "https://jcckent.org/wp-content/uploads/2024/06/children-1.jpg",
+    file: "public/images/ministries/jcc-kidz-church.jpg",
     alt: "JCC Kidz Church at Jubilee Covenant Ministries",
   },
   kidzSecondary: {
-    url: "https://jcckent.org/wp-content/uploads/2024/06/Children.jpg",
+    file: "public/images/ministries/jcc-kidz-activity.jpg",
     alt: "Children participating in JCC Kidz Church",
   },
   teens: {
-    url: "https://jcckent.org/wp-content/uploads/2024/06/Youth.jpg",
+    file: "public/images/ministries/jcc-teens-ministry.jpg",
     alt: "JCC Teens Ministry at Jubilee Covenant Ministries",
   },
   intercessory: {
-    url: "https://jcckent.org/wp-content/uploads/2024/06/Prayers.jpg",
+    file: "public/images/ministries/intercessory-ministry.jpg",
     alt: "Intercessory Ministry praying at Jubilee Covenant Ministries",
   },
   worship: {
-    url: "https://jcckent.org/wp-content/uploads/2024/06/Worship.jpg",
+    file: "public/images/ministries/praise-and-worship-ministry.jpg",
     alt: "Praise & Worship Ministry at Jubilee Covenant Ministries",
   },
   men: {
-    url: "https://jcckent.org/wp-content/uploads/2025/04/Men-1170x460_c.jpg",
+    file: "public/images/ministries/mens-ministry.jpg",
     alt: "Men’s Ministry at Jubilee Covenant Ministries",
   },
   outreach: {
-    url: "https://jcckent.org/wp-content/uploads/2025/04/Outreach-1170x460_c.jpg",
+    file: "public/images/ministries/outreach-ministry.jpg",
     alt: "Outreach Ministry at Jubilee Covenant Ministries",
   },
   hospitality: {
-    url: "https://jcckent.org/wp-content/uploads/2025/04/Hosp-1170x460_c.jpg",
+    file: "public/images/ministries/hospitality-ministry.jpg",
     alt: "Hospitality ministry at Jubilee Covenant Ministries",
   },
   churchKeepers: {
-    url: "https://jcckent.org/wp-content/uploads/2025/04/Church-Keepers-1170x460_c.jpg",
+    file: "public/images/ministries/church-keepers-ministry.jpg",
     alt: "Church Keepers ministry at Jubilee Covenant Ministries",
   },
   couples: {
-    url: "https://jcckent.org/wp-content/uploads/2025/04/Couples-1170x460_c.jpg",
+    file: "public/images/ministries/couples-ministry.jpg",
     alt: "Couples Ministry at Jubilee Covenant Ministries",
+  },
+  eventHelloGorgeous: {
+    file: "public/images/events/hello-gorgeous.jpg",
+    alt: "Hello Gorgeous gathering at Jubilee Covenant Ministries",
+  },
+  eventSounds: {
+    file: "public/images/events/sounds.jpeg",
+    alt: "Sounds of Abundance worship event at Jubilee Covenant Ministries",
+  },
+  eventKidz: {
+    file: "public/images/events/kidz.jpeg",
+    alt: "Kidz Festival at Jubilee Covenant Ministries",
+  },
+  eventLadies: {
+    file: "public/images/events/ladies.jpeg",
+    alt: "Ladies Cruise gathering at Jubilee Covenant Ministries",
+  },
+  eventMens: {
+    file: "public/images/events/mens.jpeg",
+    alt: "Men's Breakfast at Jubilee Covenant Ministries",
+  },
+  eventJudah: {
+    file: "public/images/events/judah.jpeg",
+    alt: "Judah Praise gathering at Jubilee Covenant Ministries",
   },
 };
 
@@ -283,6 +322,76 @@ function buildSeedDocuments() {
     },
   ];
 
+  const events = [
+    {
+      _id: "event-hello-gorgeous",
+      _type: "event",
+      title: "Hello Gorgeous",
+      slug: { _type: "slug", current: "hello-gorgeous" },
+      summary:
+        "You were made to shine — join us for a day full of joy, beauty, and unforgettable moments.",
+      externalUrl: "https://jcckent.org/hellog/",
+      featuredImage: imageRefPlaceholder("eventHelloGorgeous"),
+      isFeatured: true,
+      isVisible: true,
+      displayOrder: 10,
+    },
+    {
+      _id: "event-sounds-of-abundance",
+      _type: "event",
+      title: "Sounds of Abundance",
+      slug: { _type: "slug", current: "sounds-of-abundance" },
+      summary:
+        "Where music, intention, and energy align to unlock your fullest potential.",
+      featuredImage: imageRefPlaceholder("eventSounds"),
+      isFeatured: true,
+      isVisible: true,
+      displayOrder: 20,
+    },
+    {
+      _id: "event-kidz-festival",
+      _type: "event",
+      title: "Kidz Festival",
+      slug: { _type: "slug", current: "kidz-festival" },
+      summary:
+        "Join us at the Kids Festival — a day full of fun, laughter, and adventure for the whole family!",
+      featuredImage: imageRefPlaceholder("eventKidz"),
+      isFeatured: true,
+      isVisible: true,
+      displayOrder: 30,
+    },
+    {
+      _id: "event-ladies-cruise",
+      _type: "event",
+      title: "Ladies Cruise",
+      slug: { _type: "slug", current: "ladies-cruise" },
+      featuredImage: imageRefPlaceholder("eventLadies"),
+      isFeatured: true,
+      isVisible: true,
+      displayOrder: 40,
+    },
+    {
+      _id: "event-mens-breakfast",
+      _type: "event",
+      title: "Men's Breakfast",
+      slug: { _type: "slug", current: "mens-breakfast" },
+      featuredImage: imageRefPlaceholder("eventMens"),
+      isFeatured: true,
+      isVisible: true,
+      displayOrder: 50,
+    },
+    {
+      _id: "event-judah-praise",
+      _type: "event",
+      title: "Judah Praise",
+      slug: { _type: "slug", current: "judah-praise" },
+      featuredImage: imageRefPlaceholder("eventJudah"),
+      isFeatured: true,
+      isVisible: true,
+      displayOrder: 60,
+    },
+  ];
+
   const siteSettings = {
     _id: "siteSettings",
     _type: "siteSettings",
@@ -293,6 +402,14 @@ function buildSeedDocuments() {
       "Join us in faith and community. Discover our services, events and resources. Together we grow in love, hope and purpose. Connect with us today.",
     addresses: ["827 Central Ave N, Kent WA 98032"],
     email: "info@jcckent.org",
+    socialLinks: [
+      {
+        _type: "socialLink",
+        _key: "social-facebook",
+        platform: "facebook",
+        url: "https://web.facebook.com/jubileecovenant",
+      },
+    ],
     seoDescription:
       "Welcome to Jubilee Covenant Ministries in Kent, Washington. We love God, and we love people. Join us every Sunday.",
   };
@@ -325,17 +442,22 @@ function buildSeedDocuments() {
       body: portableTextBlocks("home-welcome", [
         "Welcome to Jubilee Covenant Ministries, where our heartbeat is simple: We love God, and we love people! Here, we celebrate a vibrant tapestry of diversity, uniting individuals from all races, ethnicities, and ages in our mission to create a true ‘Home For All.’",
       ]),
-      image: imageRefPlaceholder("fellowship"),
+      image: imageRefPlaceholder("welcome"),
     },
     featuredMinistries: ministries.map((m) => ({
       _type: "reference",
       _key: `ref-${m.slug.current}`,
       _ref: m._id,
     })),
+    featuredEvents: events.map((ev) => ({
+      _type: "reference",
+      _key: `ref-${ev.slug.current}`,
+      _ref: ev._id,
+    })),
     pastorWelcome: {
       heading: "Pastor Steve's Desk",
       body: "We invite you to experience the warmth, community, and transformative love of Christ at Jubilee Covenant Ministries. Whether you’re seeking spiritual growth, meaningful relationships, or a place to belong, look no further—you are home. Come and be a part of our journey as we seek to love God and people together.. Discover a place where you can grow spiritually, connect with compassionate individuals, and experience the joy of worship. At Jubilee Covenant Ministries, you’re not just a guest; you’re family! Come and be a part of our community—where love, faith, and connection thrive!? You’re Welcome!",
-      image: imageRefPlaceholder("pastorSteve"),
+      image: imageRefPlaceholder("pastorDesk"),
     },
     featurePanels: [
       {
@@ -378,13 +500,15 @@ function buildSeedDocuments() {
   const aboutPage = {
     _id: "aboutPage",
     _type: "aboutPage",
+    heroEyebrow: "Who We Are",
     introHeading: "Jubilee Covenant Ministries",
+    heroImage: imageRefPlaceholder("hero4"),
     introBody: portableTextBlocks("about-intro", [
       "Welcome to Jubilee Covenant Ministries, where our heartbeat is simple: We love God, and we love people! Here, we celebrate a vibrant tapestry of diversity, uniting individuals from all races, ethnicities, and ages in our mission to create a true ‘Home For All.’ Our community is filled with warm, expressive individuals who believe in the transformative power of God’s Word, exuberant worship, and the strength of authentic connections.",
       "As a non-denominational family of believers, we come together from various backgrounds and nationalities, united by our profound mission: to love God and share the life-changing good news of His salvation with everyone. We warmly invite you to embark on this exciting journey of faith with us, where you’ll find unwavering support, heartfelt encouragement, and opportunities to make a meaningful difference in the lives of others.",
       "Discover a place where you can grow spiritually, connect with compassionate individuals, and experience the joy of worship. At Jubilee Covenant Ministries, you’re not just a guest; you’re family! Come and be a part of our community—where love, faith, and connection thrive!",
     ]),
-    introImage: imageRefPlaceholder("fellowship"),
+    introImage: imageRefPlaceholder("welcome"),
     missionHeading: "Mission Statement",
     missionBody: portableTextBlocks("about-mission", [
       "At Jubilee Covenant Ministries, our guiding principle is encapsulated in the words: “WE LOVE GOD & WE LOVE PEOPLE” Inspired by the Great Commandment, we strive to love the Lord with all our heart, soul, and mind, and to love our neighbors as ourselves. This commitment drives us to fulfill God’s purposes through worship, fellowship, ministry, evangelism, and discipleship.",
@@ -429,15 +553,24 @@ function buildSeedDocuments() {
       "Pastor Steve is fortunate to share his life and ministry with his wife, Pst. Dr. Shiku Ndegwa, a powerful teacher in her own right and an invaluable source of support. Her messages resonate deeply, presenting God’s Word with clarity and practicality. With a heart for the youth and women, she is dedicated to nurturing young people's faith and helping them realize their God-given potential in their careers. As a fervent intercessor, she is deeply passionate about prayer. Together, Pastor Steve and Pst. Dr. Shiku embody a profound commitment to their ministry and the body of Christ, reflecting their genuine love for people. They are proud parents of three amazing boys who actively serve alongside them.",
       "As the lead pastor and president of Jubilee Covenant Ministries, Pastor Steve holds an impressive array of academic qualifications, including degrees in Biblical Studies, Cross Cultural Studies, and an associate degree in Theological Studies, all acquired in California, along with an associate degree in ministry leadership and executive management from Regent University. His ministry journey began at the tender age of 12, and he has served in various capacities before stepping into his role as senior pastor. With a heart overflowing with compassion and a passion for the Gospel, Pastor Steve Ndegwa continues to make a profound impact in the lives of many, inviting all to experience the boundless love and grace of Christ.",
     ]),
-    pastorImage: imageRefPlaceholder("pastorSteve"),
-    pastorSecondaryImage: imageRefPlaceholder("pastorsTogether"),
+    pastorImage: imageRefPlaceholder("pastor1"),
+    pastorSecondaryImage: imageRefPlaceholder("pastor2"),
+    pastorThirdImage: imageRefPlaceholder("pastor3"),
+    getInvolvedSection: {
+      heading: "Get Involved",
+      description:
+        "To foster connection and growth, we host exciting home fellowships at various locations every week from 7 PM to 8:30 PM. Join us in one of the following areas: Kent, Renton, Federal Way, Fife-Tacoma, Auburn, Puyallup A & B Areas and Snohomish",
+      ctaLabel: "GET INVOLVED TODAY",
+      ctaUrl: "https://jcckent.org/get-involved/",
+      backgroundImage: imageRefPlaceholder("getInvolved"),
+    },
     seoTitle: "About Us",
     seoDescription:
       "Learn about Jubilee Covenant Ministries in Kent, Washington — our mission, vision, beliefs, and pastoral leadership.",
   };
 
-  // Seed ministries first so homePage.featuredMinistries references resolve cleanly.
-  return [...ministries, siteSettings, aboutPage, homePage];
+  // Seed ministries and events first so homepage references resolve cleanly.
+  return [...ministries, ...events, siteSettings, aboutPage, homePage];
 }
 
 function collectImageKeys(value, refs = []) {
@@ -501,7 +634,7 @@ function validateSeedDocuments(documents) {
   }
 
   const imageKeys = collectImageKeys(documents);
-  const uniqueUrls = new Map();
+  const uniqueFiles = new Map();
   let reusedCount = 0;
 
   for (const key of imageKeys) {
@@ -509,56 +642,62 @@ function validateSeedDocuments(documents) {
     if (!entry) {
       throw new Error(`Unknown image key in seed payload: ${key}`);
     }
-    if (uniqueUrls.has(entry.url)) {
+    const resolvedPath = path.resolve(process.cwd(), entry.file);
+    if (!existsSync(resolvedPath)) {
+      throw new Error(`Verified local image file not found: ${entry.file}`);
+    }
+    if (uniqueFiles.has(entry.file)) {
       reusedCount += 1;
     } else {
-      uniqueUrls.set(entry.url, key);
+      uniqueFiles.set(entry.file, key);
     }
   }
 
   return {
     totalRefs: imageKeys.length,
-    uniqueCount: uniqueUrls.size,
+    uniqueCount: uniqueFiles.size,
     reusedCount,
     uniqueKeys: Array.from(new Set(imageKeys)),
   };
 }
 
-async function ensureImageAsset(client, url, assetCacheByUrl) {
-  if (assetCacheByUrl.has(url)) {
-    return { assetId: assetCacheByUrl.get(url), status: "reused-memory" };
+function getContentTypeForFile(filePath) {
+  const ext = path.extname(filePath).toLowerCase();
+  if (ext === ".png") return "image/png";
+  if (ext === ".webp") return "image/webp";
+  return "image/jpeg";
+}
+
+async function ensureImageAsset(client, file, assetCacheByFile) {
+  if (assetCacheByFile.has(file)) {
+    return { assetId: assetCacheByFile.get(file), status: "reused-memory" };
   }
 
   const existingId = await client.fetch(
-    `*[_type == "sanity.imageAsset" && source.name == $sourceName && source.id == $url][0]._id`,
-    { sourceName: IMAGE_SOURCE_NAMESPACE, url },
+    `*[_type == "sanity.imageAsset" && source.name == $sourceName && source.id == $file][0]._id`,
+    { sourceName: IMAGE_SOURCE_NAMESPACE, file },
   );
 
   if (existingId) {
-    assetCacheByUrl.set(url, existingId);
+    assetCacheByFile.set(file, existingId);
     return { assetId: existingId, status: "reused-sanity" };
   }
 
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`Failed to fetch image (${response.status}) from ${url}`);
-  }
-
-  const contentType = response.headers.get("content-type") || "image/jpeg";
-  const buffer = Buffer.from(await response.arrayBuffer());
-  const filename = new URL(url).pathname.split("/").pop() || "jcc-image.jpg";
+  const resolvedPath = path.resolve(process.cwd(), file);
+  const buffer = await readFile(resolvedPath);
+  const contentType = getContentTypeForFile(resolvedPath);
+  const filename = path.basename(resolvedPath);
 
   const uploaded = await client.assets.upload("image", buffer, {
     filename,
     contentType,
     source: {
       name: IMAGE_SOURCE_NAMESPACE,
-      id: url,
-      url,
+      id: file,
     },
   });
 
-  assetCacheByUrl.set(url, uploaded._id);
+  assetCacheByFile.set(file, uploaded._id);
   return { assetId: uploaded._id, status: "uploaded" };
 }
 
@@ -609,17 +748,19 @@ async function main() {
     );
     console.log(`Documents planned (${documents.length} total):`);
     for (const doc of documents) {
-      const label =
-        doc._type === "ministry"
-          ? `${doc._type}  ${doc._id} (order ${doc.displayOrder}, ${doc.description ? "full verified copy" : "name + photo only"})`
-          : `${doc._type}  ${doc._id} (singleton)`;
+      let label = `${doc._type}  ${doc._id} (singleton)`;
+      if (doc._type === "ministry") {
+        label = `${doc._type}  ${doc._id} (order ${doc.displayOrder}, ${doc.description ? "full verified copy" : "name + photo only"})`;
+      } else if (doc._type === "event") {
+        label = `${doc._type}  ${doc._id} (order ${doc.displayOrder}, ${doc.externalUrl ? "external URL" : "internal detail page"})`;
+      }
       console.log(`  - ${label}`);
     }
     console.log(
-      `\nImages planned: ${imageStats.totalRefs} references -> ${imageStats.uniqueCount} unique JCC photographs (${imageStats.reusedCount} reused across sections).`,
+      `\nImages planned: ${imageStats.totalRefs} references -> ${imageStats.uniqueCount} unique local photographs verified (${imageStats.reusedCount} reused across sections).`,
     );
     console.log(
-      "Intentionally excluded: 0 events, 0 sermons, 0 announcements (no verified live entries in audit).",
+      "Intentionally excluded: 0 sermons, 0 announcements (no live entries confirmed yet).",
     );
     return;
   }
@@ -663,14 +804,14 @@ async function main() {
     .map(({ doc }) => doc);
 
   const neededImageKeys = Array.from(new Set(collectImageKeys(docsNeedingImages)));
-  const assetCacheByUrl = new Map();
+  const assetCacheByFile = new Map();
   const assetIdsByKey = new Map();
   let uploadedCount = 0;
   let reusedCount = 0;
 
   for (const key of neededImageKeys) {
     const entry = IMAGE_MANIFEST[key];
-    const result = await ensureImageAsset(client, entry.url, assetCacheByUrl);
+    const result = await ensureImageAsset(client, entry.file, assetCacheByFile);
     assetIdsByKey.set(key, result.assetId);
     if (result.status === "uploaded") {
       uploadedCount += 1;

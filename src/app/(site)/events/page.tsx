@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { Container } from "@/components/layout/Container";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { getAllEvents } from "@/lib/site-content";
+import { formatEventDateTime, getAllEvents } from "@/lib/site-content";
 
 export const metadata: Metadata = {
   title: "Events",
@@ -53,9 +53,21 @@ export default async function EventsPage() {
                   ) : null}
 
                   <div className="mt-6 flex flex-1 flex-col">
+                    {formatEventDateTime(event.startDate, event.endDate) ? (
+                      <p className="mb-1 text-xs font-medium uppercase tracking-[0.14em] text-[#8c6a3f]">
+                        {formatEventDateTime(event.startDate, event.endDate)}
+                      </p>
+                    ) : null}
+
                     <h3 className="font-serif text-2xl font-normal tracking-tight text-stone-950 transition-colors duration-300 group-hover:text-[#8c6a3f]">
                       {event.title}
                     </h3>
+
+                    {event.location ? (
+                      <p className="mt-1 text-sm text-stone-600">
+                        {event.location}
+                      </p>
+                    ) : null}
 
                     {event.summary ? (
                       <>
