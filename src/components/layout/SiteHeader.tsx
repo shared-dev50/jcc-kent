@@ -71,7 +71,11 @@ export function SiteHeader({
   ministries = DEFAULT_HEADER_MINISTRIES,
   events = DEFAULT_HEADER_EVENTS,
 }: SiteHeaderProps) {
-  const pathname = usePathname();
+  const rawPathname = usePathname();
+  const pathname =
+    !rawPathname || rawPathname === "/index" || rawPathname === "/index/"
+      ? "/"
+      : rawPathname;
   const isHome = pathname === "/";
 
   const [menuOpen, setMenuOpen] = useState(false);
