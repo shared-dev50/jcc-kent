@@ -13,7 +13,8 @@ export const metadata: Metadata = {
   description:
     "Welcome to Jubilee Covenant Ministries in Kent, Washington. We love God, and we love people. Join us every Sunday.",
   icons: {
-    icon: "/favicon.svg",
+    icon: [{ url: "/favicon.png", type: "image/png" }],
+    shortcut: "/favicon.png",
   },
 };
 
