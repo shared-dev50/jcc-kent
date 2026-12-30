@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { ResolvedSiteSettings } from "@/lib/homepage-data";
 
@@ -76,8 +76,16 @@ export function SiteHeader({
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
-  const [hasScrolled, setHasScrolled] = useState(false);
-  const [isPastHero, setIsPastHero] = useState(false);
+  const [scrollState, setScrollState] = useState({
+    route: "/",
+    hasScrolled: false,
+    isPastHero: false,
+  });
+  const wasInnerPageRef = useRef(false);
+
+  const isSyncedHome = isHome && scrollState.route === pathname;
+  const hasScrolled = isSyncedHome ? scrollState.hasScrolled : false;
+  const isPastHero = isSyncedHome ? scrollState.isPastHero : false;
 
   const navItems: NavItem[] = [
     { id: "home", label: "Home", href: "/" },
@@ -148,23 +156,78 @@ export function SiteHeader({
   };
 
   useEffect(() => {
+    const cameFromInnerPage = wasInnerPageRef.current;
+    wasInnerPageRef.current = !isHome;
+
     if (!isHome) {
       return;
     }
 
+    let isCancelled = false;
+    let resetCompleted = false;
+
     const updateScrollState = () => {
-      const y = window.scrollY;
+      if (isCancelled) {
+        return;
+      }
+      const y = Math.max(window.scrollY, 0);
       const heroThreshold = Math.max(window.innerHeight - 96, 80);
-      setHasScrolled(y > 24);
-      setIsPastHero(y >= heroThreshold);
+      const nextHasScrolled = y > 24;
+      const nextIsPastHero = y >= heroThreshold;
+      setScrollState((prev) =>
+        prev.route === "/" &&
+        prev.hasScrolled === nextHasScrolled &&
+        prev.isPastHero === nextIsPastHero
+          ? prev
+          : {
+              route: "/",
+              hasScrolled: nextHasScrolled,
+              isPastHero: nextIsPastHero,
+            },
+      );
     };
 
-    updateScrollState();
-    window.addEventListener("scroll", updateScrollState, { passive: true });
-    window.addEventListener("resize", updateScrollState, { passive: true });
+    const attachTrackingListeners = () => {
+      window.addEventListener("scroll", updateScrollState, { passive: true });
+      window.addEventListener("resize", updateScrollState, { passive: true });
+      window.addEventListener("pageshow", updateScrollState);
+    };
+
+    const handleScrollReset = () => {
+      if (isCancelled || resetCompleted) {
+        return;
+      }
+      if (Math.max(window.scrollY, 0) <= 24) {
+        resetCompleted = true;
+        window.removeEventListener("scroll", handleScrollReset);
+        updateScrollState();
+        attachTrackingListeners();
+      }
+    };
+
+    const awaitingScrollReset =
+      cameFromInnerPage &&
+      !window.location.hash &&
+      Math.max(window.scrollY, 0) > 24;
+
+    if (awaitingScrollReset) {
+      window.addEventListener("scroll", handleScrollReset, { passive: true });
+    } else {
+      updateScrollState();
+      attachTrackingListeners();
+    }
+
     return () => {
+      isCancelled = true;
+      window.removeEventListener("scroll", handleScrollReset);
       window.removeEventListener("scroll", updateScrollState);
       window.removeEventListener("resize", updateScrollState);
+      window.removeEventListener("pageshow", updateScrollState);
+      setScrollState({
+        route: "",
+        hasScrolled: false,
+        isPastHero: false,
+      });
     };
   }, [isHome]);
 
